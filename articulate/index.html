@@ -140,6 +140,15 @@ textarea:focus,button:focus-visible,input:focus{outline:3px solid var(--bink);ou
 .ldr div{background:var(--blue);color:#fff;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .ldr p{font:500 19px/1.35 Spectral,serif;margin:0}
 .ldr .btn{align-self:flex-start;background:#fff;color:#1d2bd8;border-color:#fff;margin-top:auto}
+.dfilt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dfilt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px}
+.dfilt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.drow p{font:500 18px/1.4 Spectral,serif;margin:2px 0 0}
+.drow .dm{font-size:13px;color:var(--mute)}
+.drow .dm b{color:var(--ok)}
+.drow .btn{min-height:42px}
+.gen{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
 .lnav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
 .cprog{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:15px}
 .cprog .pbar{flex:1}
@@ -405,6 +414,21 @@ const LESSONS=[
  say:["So what I am hearing is…","What is behind that for you?","Let me check I have got this right."],avoid:["Planning your reply while they are still talking","Jumping straight to solutions"],
  drills:[["meetings",60,"A team member tells you: \"I do all the client work, but I am never in the senior meetings.\" Respond as a listening leader."],["leadership",60,"A client says: \"Honestly, we are not sure the agency understands our business any more.\" Respond."]],
  crit:"An accurate paraphrase, acknowledges the feeling, asks a deeper question, and does not jump to fixing or defending."}];
+const MORE={
+1:[["everyday",30,"At a friend's wedding, the person next to you asks: so what do you do?"],["everyday",45,"You meet a potential mentor at a conference coffee break. Start the conversation."],["meetings",30,"Introduce yourself at the start of a video call with eight people you have never met."],["meetings",45,"You join a new client's weekly meeting as their agency lead for the first time. Introduce yourself."],["leadership",45,"On your first day as head of marketing, introduce yourself to your new team."],["leadership",30,"You are seated next to an investor at a dinner. Make a strong first impression."],["everyday",30,"You are introduced to a well-known creator you would like to work with. Break the ice."],["meetings",45,"Introduce yourself to a panel interviewing you for a director role."]],
+2:[["meetings",45,"A campaign result came in below target. Tell the client the number and what you will do about it."],["leadership",60,"Tell your team a reorganisation is coming and you do not yet know who is affected."],["meetings",45,"A client asks if you can guarantee one million views. Answer honestly."],["everyday",45,"A friend asks for your honest opinion on their business idea, which has a serious flaw."],["leadership",45,"Explain to the CEO why a launch must slip by two weeks."],["meetings",60,"Admit to a client that your team made an error in their media plan."],["meetings",45,"A new client asks why they should trust your agency more than their last one."],["leadership",60,"Reassure a nervous new hire before their first difficult client presentation."]],
+3:[["meetings",45,"Recommend one of three creative concepts to the client, and say why the other two lose."],["leadership",60,"Ask your CEO for a 20% budget increase for next year."],["meetings",45,"A client questions your fees. Defend them without offering a discount."],["leadership",45,"Give your view in a leadership meeting where the most senior person has already disagreed."],["everyday",45,"Negotiate a better rate with a supplier who says their price is fixed."],["meetings",60,"Pitch your agency's capabilities to a brand that has never heard of you."],["leadership",60,"Make the case for your own promotion to your manager."],["meetings",30,"The client asks: are you sure about this? Answer."]],
+4:[["meetings",30,"Everyone is agreeing too quickly on a risky idea. Raise your concern."],["meetings",30,"In a client workshop, offer the first idea to get the room going."],["leadership",30,"The CFO presents numbers you believe are wrong. Say so."],["meetings",30,"Ask the clarifying question everyone in the room is too shy to ask."],["leadership",45,"You are the most junior person in an executive meeting. Add marketing's view on a product launch."],["everyday",30,"At a residents' meeting, speak up about a decision you disagree with."],["meetings",30,"A colleague presents your idea as their own in a meeting. Reclaim it gracefully."],["leadership",30,"The meeting is about to close without a decision. Push for one."]],
+5:[["leadership",90,"Tell your team the story of why you chose a career in marketing."],["meetings",60,"Use one customer's story to show a client why their audience is changing."],["leadership",75,"Open a strategy presentation with a story instead of a slide."],["everyday",60,"Tell the story of the hardest week of your career and what came out of it."],["meetings",60,"Tell a story that shows why creator content can outperform brand ads."],["leadership",60,"At a team celebration, tell the story of a team member who went above and beyond."],["everyday",45,"Tell a funny story from a client meeting that still makes a serious point."],["meetings",90,"Pitch a new campaign concept as the story of one customer's day."]],
+6:[["meetings",45,"Stand and present the single most important number from last quarter, and what it means."],["leadership",60,"Stand and welcome a visiting client delegation to your office."],["everyday",45,"Stand and give a short toast at a colleague's farewell."],["leadership",45,"Stand and deliver the closing of a board presentation, holding eye contact."],["meetings",60,"Stand and walk a client through your campaign timeline without looking at notes."],["leadership",60,"Stand and introduce a guest speaker at a company event."],["meetings",30,"Stand and answer a hostile question while keeping your hands still and visible."],["everyday",45,"Stand and accept an industry award on behalf of your team."]],
+7:[["meetings",45,"The client nods but says, in a flat voice, that they will think about it. Respond."],["leadership",45,"A usually talkative team member has been quiet for two weeks. Start that conversation."],["meetings",45,"Procurement keeps asking about cost while the marketing director wants bold creative. Address both."],["meetings",45,"You sense the client's new CMO prefers data to creative ideas. Adjust your pitch on the spot."],["leadership",45,"In a board meeting, one director keeps frowning at your slide. Respond."],["everyday",45,"A friend says they are fine, but their tone says otherwise. Respond."],["meetings",45,"The client laughs nervously when you mention the budget. Read it and respond."],["leadership",45,"A new team member agrees with everything you say. Find out what they really think."]],
+8:[["meetings",45,"A freelancer delivered work that is off-brief. Tell them it needs redoing."],["leadership",60,"Tell a manager that their team has lost confidence in them."],["meetings",45,"A colleague is regularly late to client calls. Raise it."],["leadership",60,"Tell your own boss that their last-minute changes are burning out the team."],["meetings",60,"A designer's concept is not good enough for tomorrow's pitch. Tell them."],["leadership",45,"A direct report's board presentation went badly. Give feedback straight after."],["everyday",45,"Tell a friend their wedding speech is too long and full of inside jokes."],["meetings",60,"An intern's social posts went out with typos twice this week. Give feedback."]],
+9:[["meetings",60,"A client keeps changing the brief and blames your team for the delays. Respond."],["leadership",60,"A senior colleague belittles your idea in front of others. Respond in the moment."],["meetings",45,"A creator you hired refuses to make the agreed edits to their video. Handle it."],["meetings",60,"A procurement lead demands a 30% discount or they walk. Respond."],["leadership",45,"A board member keeps interrupting you. Respond calmly."],["everyday",45,"A neighbour complains aggressively about noise from your party. Respond."],["meetings",60,"Your client contact took credit for your team's work in front of their boss. Raise it with them afterwards."],["leadership",60,"A team member argues with every decision you make. Have the conversation."]],
+10:[["meetings",45,"A client wants TikTok, YouTube and a podcast added within the same budget. Say no."],["leadership",45,"A nervous colleague asks you to present their work to the board for them. Decline."],["everyday",30,"A friend asks you to help them move house on the weekend you planned to rest. Say no."],["meetings",45,"A client asks you to inflate engagement numbers to impress their boss. Refuse."],["leadership",45,"Your team asks for a four-day week you cannot approve. Say no and keep morale."],["meetings",45,"A prospect wants a full free pitch with finished creative. Decline or reshape the request."],["everyday",30,"You are asked to join another committee you have no time for. Decline."],["leadership",45,"Your CEO wants to launch next week and you know it will fail. Say no to the date."]],
+11:[["meetings",30,"Two colleagues are going back and forth on a small detail. Step in and move on."],["meetings",30,"A client is reading every slide aloud in their own review. Interrupt to speed things up."],["leadership",30,"The CEO quotes the wrong number in a meeting. Correct it politely in the moment."],["meetings",30,"A vendor's sales pitch is 15 minutes over time. Interrupt and close it."],["everyday",30,"At dinner, one friend dominates the conversation. Bring someone else in."],["leadership",30,"A team member presents a plan that contradicts last week's decision. Interrupt."],["meetings",30,"A brainstorm has drifted completely off-topic. Bring it back."],["leadership",30,"An investor keeps asking detailed questions you plan to cover later. Redirect."]],
+12:[["meetings",60,"A client and an influencer disagree publicly about the content brief. Mediate."],["leadership",75,"Sales blames marketing for poor leads and marketing blames sales. Bring both heads together."],["meetings",60,"Your agency team and the client's in-house team clash over who owns the campaign. Resolve it."],["everyday",60,"Two friends fall out over politics at your dinner table. Calm it down."],["leadership",60,"Two senior managers both want the same budget. Defuse it."],["meetings",60,"A client and your media lead disagree about why results were poor. Mediate."],["leadership",60,"Your team is angry about a decision you made. Address it at a team meeting."],["meetings",45,"A heated argument breaks out in a workshop you are facilitating. Step in."]],
+13:[["meetings",60,"A client says: our CEO keeps changing her mind and we are stuck in the middle. Respond."],["leadership",60,"A team member tells you they are thinking of leaving. Respond."],["everyday",60,"A friend tells you they were passed over for promotion. Respond."],["meetings",60,"A client says: the last campaign did not feel like it was for our audience. Respond."],["leadership",60,"An employee says: nobody listens to the junior team. Respond."],["meetings",45,"A colleague says: I am overwhelmed and cannot take on the new account. Respond."],["leadership",60,"A board member says: I am worried we are spending on vanity metrics. Respond."],["meetings",60,"A creator tells you: brands always try to control my voice. Respond."]]};
+for(const L of LESSONS)L.drills.push(...MORE[L.n]);
 for(const L of LESSONS){L.tech={id:'les'+L.n,p:L.p,name:'Lesson '+L.n+': '+L.title,how:L.ideas.map(i=>i[0]).join('. ')+'.',ex:(L.say||L.check)[0],crit:L.crit,lesson:L.n};TBY[L.tech.id]=L.tech;
  L.dr=L.drills.map(([ctx,sec,text],i)=>{const p={id:'L'+L.n+'d'+(i+1),ctx,sec,text,lesson:L.n};PBY[p.id]=p;return p})}
 
@@ -420,7 +444,7 @@ const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
 const r1=n=>Math.round(n*10)/10;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 
-const S={les:0,view:'today',ctx:'all',tech:null,prompt:null,why:'',text:'',partial:'',rec:false,t0:0,dur:0,mode:'voice',sess:null,shown:0,ev:[],busy:false,sessions:[],phrases:[]};
+const S={les:0,lf:'all',gen:[],genBusy:false,view:'today',ctx:'all',tech:null,prompt:null,why:'',text:'',partial:'',rec:false,t0:0,dur:0,mode:'voice',sess:null,shown:0,ev:[],busy:false,sessions:[],phrases:[]};
 let dict=null,timer=null;
 
 /* ---------- storage: your Claude account when available, else this browser ---------- */
@@ -431,14 +455,14 @@ const store={kind:'none',async init(){
  async load(){
   if(this.kind==='cloud'){
    const [q,p]=await Promise.all([this.col.orderBy('ts','desc').limit(500).get(),this.prof.get()]);
-   S.sessions=q.docs.map(d=>d.data()).reverse();S.phrases=p.exists?(p.data().phrases||[]):[];
-  }else{try{S.sessions=JSON.parse(localStorage.getItem('art.sessions')||'[]');S.phrases=JSON.parse(localStorage.getItem('art.phrases')||'[]')}catch(e){}}},
+   S.sessions=q.docs.map(d=>d.data()).reverse();S.phrases=p.exists?(p.data().phrases||[]):[];S.gen=p.exists?(p.data().gen||[]):[];
+  }else{try{S.sessions=JSON.parse(localStorage.getItem('art.sessions')||'[]');S.phrases=JSON.parse(localStorage.getItem('art.phrases')||'[]');S.gen=JSON.parse(localStorage.getItem('art.gen')||'[]')}catch(e){}}},
  async saveSession(s){
   if(this.kind==='cloud')return this.col.doc(s.id).set(JSON.parse(JSON.stringify(s)));
   try{localStorage.setItem('art.sessions',JSON.stringify(S.sessions))}catch(e){}},
  async savePhrases(){
-  if(this.kind==='cloud')return this.prof.set({phrases:S.phrases});
-  try{localStorage.setItem('art.phrases',JSON.stringify(S.phrases))}catch(e){}}};
+  if(this.kind==='cloud')return this.prof.set({phrases:S.phrases,gen:S.gen});
+  try{localStorage.setItem('art.phrases',JSON.stringify(S.phrases));localStorage.setItem('art.gen',JSON.stringify(S.gen))}catch(e){}}};
 
 /* ---------- metrics ---------- */
 function findAll(text,list,cls){const lo=text.toLowerCase(),out=[];for(const w of list){const re=new RegExp('\\b'+w.replace(/ /g,'\\s+')+'\\b','g');let m;while((m=re.exec(lo)))out.push({s:m.index,e:m.index+m[0].length,c:cls,w})}return out}
@@ -471,7 +495,7 @@ function pickTech(){
   return[t,'Picked because '+wn+' is your weakest pillar ('+r1(pa[wk])+' of 10 over your last sessions).']}
  const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);
  return[TECH[doy%TECH.length],'Rotating through the techniques until your scores show a weak spot.']}
-function pickPrompt(){if(S.tech&&S.tech.lesson){const d=LESSONS[S.tech.lesson-1].dr.filter(x=>!S.prompt||x.id!==S.prompt.id);if(d.length)return d[0]}const pool=PROMPTS.filter(p=>S.ctx==='all'||p.ctx===S.ctx).filter(p=>!S.prompt||p.id!==S.prompt.id);return pool[Math.floor(Math.random()*pool.length)]}
+function pickPrompt(){if(S.tech&&S.tech.lesson){const d=LESSONS[S.tech.lesson-1].dr.filter(x=>!S.prompt||x.id!==S.prompt.id),u=d.filter(x=>drillBest(x.id)==null),pool=u.length?u:d;if(pool.length)return pool[Math.floor(Math.random()*pool.length)]}const pool=PROMPTS.filter(p=>S.ctx==='all'||p.ctx===S.ctx).filter(p=>!S.prompt||p.id!==S.prompt.id);return pool[Math.floor(Math.random()*pool.length)]}
 
 /* ---------- rendering ---------- */
 function renderHero(){
@@ -524,6 +548,7 @@ function renderDelivery(a){
  const mx=220;
  el.innerHTML=`<div><h3>Delivery</h3><div class="dfigs">${t.map(([v,l,b])=>`<div class="fig1${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>${a.fb.delivery?`<p class="dnote">${esc(a.fb.delivery)}</p>`:''}</div>
  <div><h3>Pace across your answer</h3><div class="hint">Green band is 130–160 words per minute</div><div class="pace">${d.segs.length?d.segs.map(x=>`<div class="prw"><span>${mmss(x.t)}–${mmss(x.t+10)}</span><div class="tr"><span class="band2" style="left:${130/mx*100}%;width:${30/mx*100}%"></span><i class="${x.wpm<110||x.wpm>180?'off':''}" style="width:${Math.min(100,x.wpm/mx*100)}%"></i></div><b>${x.wpm} wpm</b></div>`).join(''):'<p class="hint">Speak for at least 15 seconds to see your pace change.</p>'}</div></div>`}
+function drillBest(id){const ss=S.sessions.filter(s=>s.prompt===id);return ss.length?Math.max(...ss.map(s=>best(s).overall)):null}
 function lessonBest(n){const ss=S.sessions.filter(s=>s.tech==='les'+n);return ss.length?Math.max(...ss.map(s=>best(s).overall)):null}
 function nextLesson(){return LESSONS.find(L=>lessonBest(L.n)==null)||LESSONS.find(L=>lessonBest(L.n)<6.5)||LESSONS[0]}
 function renderCourse(){
@@ -537,9 +562,29 @@ function renderCourse(){
  <div class="ideas">${L.ideas.map(([h,p])=>`<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
  <div class="two"><div><h3>${list2[0]}</h3><ul class="say">${list2[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>Avoid</h3><ul class="av">${L.avoid.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div></div>
  ${L.note?`<p class="lnote">${esc(L.note)}</p>`:''}
- <h3 style="margin-top:30px">Practise out loud</h3><p class="hint" style="margin:4px 0 0">Passing a lesson means a best score of 6.5 or more on one of its drills.</p>
- <div class="ldr">${L.dr.map(d=>`<div><span style="font-size:14px;opacity:.85">${CTX.find(c=>c[0]===d.ctx)[1]} · ${d.sec} seconds</span><p>${esc(d.text)}</p><button class="btn" data-dr="${d.id}">Practise this</button></div>`).join('')}</div>
+ <h3 style="margin-top:30px">Practise out loud</h3><p class="hint" style="margin:4px 0 0">${L.dr.length} questions. Passing the lesson means a best score of 6.5 or more on any of them.</p>
+ <div class="dfilt">${CTX.map(([k,n])=>`<button data-lf="${k}" aria-pressed="${S.lf===k}">${n} (${k==='all'?L.dr.length:L.dr.filter(d=>d.ctx===k).length})</button>`).join('')}</div>
+ <div>${L.dr.filter(d=>S.lf==='all'||d.ctx===S.lf).map(d=>{const b=drillBest(d.id);return`<div class="drow"><div><div class="dm">${CTX.find(c=>c[0]===d.ctx)[1]} · ${d.sec} seconds${d.gen?' · written by your coach':''}${b!=null?` · <b>best ${b}</b>`:''}</div><p>${esc(d.text)}</p></div><button class="btn${b==null?' pri':''}" data-dr="${esc(d.id)}">${b==null?'Practise':'Again'}</button></div>`}).join('')}</div>
+ <div class="gen"><button class="btn" data-gen="${L.n}" ${S.genBusy?'disabled':''}>${S.genBusy?'Writing a new question…':'Generate a fresh question'}</button><span class="hint" id="genMsg">Your coach writes a new scenario for this lesson and adds it to the list.</span></div>
  <div class="lnav">${L.n>1?`<button class="btn" data-l="${L.n-1}">Previous: ${esc(LESSONS[L.n-2].title)}</button>`:'<span></span>'}${L.n<13?`<button class="btn" data-l="${L.n+1}">Next: ${esc(LESSONS[L.n].title)}</button>`:''}</div>`}
+async function genDrill(L){
+ if(S.genBusy)return;const sample=await use('sample');
+ if(!sample){$('genMsg').textContent='Generating questions needs Claude. Open this page on claude.ai, signed in.';return}
+ S.genBusy=true;renderCourse();
+ const q=`Write one new speaking-practice scenario for a communication course lesson.
+LESSON: ${L.title}. ${L.intro}
+WHAT THE COACH CHECKS: ${L.crit}
+LEARNER: a marketing strategist at an advertising agency (social media, paid campaigns, influencer marketing, client strategy) who is moving into top management. International business English.
+The scenario must be realistic and specific, answerable out loud in 30 to 90 seconds, end by telling the learner what to say or do, and be clearly different from these existing ones:
+- ${L.dr.map(d=>d.text).join('\n- ')}
+Reply with JSON only: {"ctx":"everyday" or "meetings" or "leadership","sec":30 or 45 or 60 or 75 or 90,"text":"the scenario"}`;
+ let msg='';
+ try{const r=await sample.json(q,{cache:false});const text=String(r&&r.text||'').trim();if(text.length<15)throw{};
+  const d={id:'G'+L.n+'-'+Date.now().toString(36),ctx:['everyday','meetings','leadership'].includes(r.ctx)?r.ctx:'meetings',sec:[30,45,60,75,90].includes(+r.sec)?+r.sec:60,text,lesson:L.n,gen:true};
+  PBY[d.id]=d;L.dr.push(d);S.gen.push(d);S.lf='all';msg='Added to the end of the list.';
+  try{await store.savePhrases()}catch(e){msg='Added for this visit, but it could not be saved.'}}
+ catch(e){msg=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not write a question this time. Try again.'}
+ S.genBusy=false;renderCourse();$('genMsg').textContent=msg}
 function renderLibrary(){
  $('lib').innerHTML=PILLARS.map(([k,n])=>`<h2 style="margin-top:28px">${n}</h2><div class="lib">${TECH.filter(t=>t.p===k).map(t=>`<div class="lc"><div class="k">${n}</div><h3>${esc(t.name)}</h3><p>${esc(t.how)}</p><p class="ex">${esc(t.ex)}</p><button class="lnk" data-t="${t.id}">Practise this now</button></div>`).join('')}</div>`).join('')}
 
@@ -553,7 +598,7 @@ function renderProgress(){
  $('pp').innerHTML=PILLARS.map(([k,n])=>{const v=pa[k];return`<div class="prow"><span>${n}</span><div class="pbar"><i class="${k===low?'low':''}" style="width:${(v||0)*10}%"></i></div><b>${v==null?'–':r1(v)}</b></div>`}).join('');
  $('pw').textContent=low?'Weakest: '+PNAME[low]+'. Today\'s drill targets it.':'';
  $('pempty').hidden=ss.length>0;
- $('hist').innerHTML=ss.slice(-30).reverse().map(s=>{const p=PBY[s.prompt],f=s.attempts[0],b=best(s);return`<tr><td data-l="Date" style="white-space:nowrap">${esc(s.date)}</td><td data-l="Prompt">${esc(p?p.text:s.prompt)}</td><td data-l="Technique">${esc(TBY[s.tech]?TBY[s.tech].name:'')}</td><td class="n" data-l="First">${f.overall}</td><td class="n" data-l="Best">${b.overall}</td><td class="n" data-l="Fillers/min">${f.fpm??'–'}</td><td class="n" data-l="WPM">${f.wpm??'–'}</td><td class="n" data-l="Long pauses">${f.dl?f.dl.long:'–'}</td></tr>`}).join('');
+ $('hist').innerHTML=ss.slice(-30).reverse().map(s=>{const p=PBY[s.prompt],f=s.attempts[0],b=best(s);return`<tr><td data-l="Date" style="white-space:nowrap">${esc(s.date)}</td><td data-l="Prompt">${esc(p?p.text:s.ptext||s.prompt)}</td><td data-l="Technique">${esc(TBY[s.tech]?TBY[s.tech].name:'')}</td><td class="n" data-l="First">${f.overall}</td><td class="n" data-l="Best">${b.overall}</td><td class="n" data-l="Fillers/min">${f.fpm??'–'}</td><td class="n" data-l="WPM">${f.wpm??'–'}</td><td class="n" data-l="Long pauses">${f.dl?f.dl.long:'–'}</td></tr>`}).join('');
  drawChart()}
 const chs=$('chs');
 function drawChart(){
@@ -633,7 +678,7 @@ async function analyze(){
  if(S.rec)await stopRec();
  const text=S.text.trim();if(text.split(/\s+/).length<5)return;if(S.dur<1)S.mode='typed';
  const sample=await use('sample');if(!sample){showErr('Coaching needs Claude. Open this page on claude.ai, signed in.');return}
- if(!S.sess)S.sess={id:'s'+Date.now(),ts:Date.now(),date:dkey(new Date()),prompt:S.prompt.id,ctx:S.prompt.ctx,tech:S.tech.id,attempts:[]};
+ if(!S.sess)S.sess={id:'s'+Date.now(),ts:Date.now(),date:dkey(new Date()),prompt:S.prompt.id,ptext:S.prompt.text,ctx:S.prompt.ctx,tech:S.tech.id,attempts:[]};
  const m=metrics(text,S.dur,S.mode);
  const a={text,dur:Math.round(S.dur),mode:S.mode,words:m.words,wpm:m.wpm,fillers:m.fillers,hedges:m.hedges,fpm:m.fpm,dl:S.mode==='voice'?delivery(S.ev,S.dur,text):null};
  const prev=S.sess.attempts[S.sess.attempts.length-1];
@@ -657,7 +702,9 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)se
 $('ctx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.rec)return;if(b.dataset.c)S.ctx=b.dataset.c;newPrompt(true)});
 $('tcard').addEventListener('click',e=>{if(e.target.id==='chT')setView('library');const b=e.target.closest('[data-ol]');if(b){S.les=+b.dataset.ol;setView('course');scrollTo(0,0)}});
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){S.les=+b.dataset.l;renderCourse();if(innerWidth<861)$('lesv').scrollIntoView()}});
-$('lesv').addEventListener('click',e=>{const d=e.target.closest('[data-dr]');if(d){const L=LESSONS[S.les-1];S.tech=L.tech;S.why='Lesson '+L.n+' of the course. The coach judges you against this lesson.';S.prompt=PBY[d.dataset.dr];S.sess=null;S.shown=0;S.text='';S.partial='';S.dur=0;S.ev=[];setView('today');renderHero();renderLive();renderFb();scrollTo(0,0);return}
+$('lesv').addEventListener('click',e=>{const f=e.target.closest('[data-lf]');if(f){S.lf=f.dataset.lf;renderCourse();return}
+ const g=e.target.closest('[data-gen]');if(g){genDrill(LESSONS[+g.dataset.gen-1]);return}
+ const d=e.target.closest('[data-dr]');if(d){const L=LESSONS[S.les-1];S.tech=L.tech;S.why='Lesson '+L.n+' of the course. The coach judges you against this lesson.';S.prompt=PBY[d.dataset.dr];S.sess=null;S.shown=0;S.text='';S.partial='';S.dur=0;S.ev=[];setView('today');renderHero();renderLive();renderFb();scrollTo(0,0);return}
  const n=e.target.closest('[data-l]');if(n){S.les=+n.dataset.l;renderCourse();scrollTo(0,0)}});
 $('lib').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tech=TBY[b.dataset.t];S.why='You chose this one.';S.sess=null;S.text='';S.dur=0;setView('today');newPrompt(true);scrollTo(0,0)});
 $('mic').addEventListener('click',toggleRec);
@@ -686,6 +733,7 @@ use('dictation').then(d=>{dict=d;
  await store.init();
  try{await store.load()}catch(e){$('store').textContent='Saved history could not be loaded.'}
  clearTimeout(to);
+ for(const d of S.gen){const L=LESSONS[d.lesson-1];if(L&&!PBY[d.id]){PBY[d.id]=d;L.dr.push(d)}}
  if($('store').textContent.startsWith('Connecting'))$('store').textContent=store.kind==='cloud'?'Your sessions are saved privately to your Claude account.':'Sessions are saved in this browser only.';
  const [t,w]=pickTech();S.tech=t;S.why=w;renderHero();$('streak').textContent='Day streak: '+streak();if(S.view!=='today')setView(S.view)})();
 }
