@@ -89,6 +89,19 @@ textarea:focus,button:focus-visible,input:focus{outline:3px solid var(--bink);ou
 .proof .f{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
 .proof .h{text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .proof .q{background:var(--hl);border-radius:3px;padding:0 2px}
+.pz{font:600 13px Inter,sans-serif;color:var(--bink);background:color-mix(in srgb,var(--bink) 13%,transparent);border-radius:4px;padding:1px 6px;margin:0 4px;white-space:nowrap;vertical-align:2px}
+.pz.mid{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
+.dlv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.dfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.pace{position:relative;margin-top:12px}
+.prw span:first-child{white-space:nowrap}
+.prw{display:grid;grid-template-columns:5.8em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.prw .tr{position:relative;height:14px;background:var(--paper);border-radius:3px}
+.prw .band2{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.prw .tr i{position:absolute;left:0;top:3px;height:8px;border-radius:2px;background:var(--bink)}
+.prw .tr i.off{background:var(--red)}
+.prw b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.dnote{font:500 19px/1.45 Spectral,serif;margin:16px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:10px}
 .legend .f,.legend .h,.legend .q{color:var(--ink)}
 .tech{margin-top:14px;font-size:15px}
@@ -182,8 +195,10 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
      <div class="fig1"><b id="mP">–</b><span>words per minute (aim 130–160)</span></div>
      <div class="fig1" id="cF"><b id="mF">0</b><span>filler words</span></div>
      <div class="fig1" id="cH"><b id="mH">0</b><span>hedges</span></div>
+     <div class="fig1"><b id="mZ">–</b><span>pauses of 1s or more</span></div>
+     <div class="fig1" id="cL"><b id="mL">–</b><span>longest pause</span></div>
     </div>
-    <p class="note">The speech recogniser often drops "um" and "uh", so the filler count reads low when you speak. Your coach scores structure, clarity, concision, precision and presence.</p>
+    <p class="note">The speech recogniser often drops "um" and "uh", so the filler count reads low when you speak. Pauses and pace are measured from when each word arrives while you speak, so they are accurate to about half a second. Your coach scores structure, clarity, concision, precision and presence, using your delivery too.</p>
     <p class="store" id="store">Connecting storage…</p>
    </div>
   </div>
@@ -196,7 +211,7 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
    <div class="work">
     <div>
      <div class="proof" id="proof"></div>
-     <div class="legend"><span><span class="f">struck</span> filler</span><span><span class="h">wavy</span> hedge</span><span><span class="q">highlighted</span> fix below</span></div>
+     <div class="legend"><span><span class="f">struck</span> filler</span><span><span class="h">wavy</span> hedge</span><span><span class="q">highlighted</span> fix below</span><span><span class="pz">‖ 1.4s</span> pause</span><span><span class="pz mid">‖ 2.6s</span> mid-sentence pause</span></div>
      <div class="tech" id="techNote"></div>
     </div>
     <div>
@@ -205,6 +220,7 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
      <div id="pills"></div>
     </div>
    </div>
+   <div class="dlv" id="dlv"></div>
    <div class="fixes" id="fixes"></div>
    <div class="rw">
     <div>
@@ -235,7 +251,7 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
     <div><h3>Pillars, last 10 sessions</h3><div id="pp" style="margin-top:12px"></div><p class="note" id="pw"></p></div>
    </div>
    <h3 style="margin-top:34px">History</h3>
-   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Prompt</th><th>Technique</th><th class="n">First</th><th class="n">Best</th><th class="n">Fillers/min</th><th class="n">WPM</th></tr></thead><tbody id="hist"></tbody></table></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Prompt</th><th>Technique</th><th class="n">First</th><th class="n">Best</th><th class="n">Fillers/min</th><th class="n">WPM</th><th class="n">Long pauses</th></tr></thead><tbody id="hist"></tbody></table></div>
    <div id="pempty" class="empty" hidden>No sessions yet. Do today's drill and your progress starts here.</div>
   </div>
  </section>
@@ -305,7 +321,7 @@ const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
 const r1=n=>Math.round(n*10)/10;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 
-const S={view:'today',ctx:'all',tech:null,prompt:null,why:'',text:'',partial:'',rec:false,t0:0,dur:0,mode:'voice',sess:null,shown:0,busy:false,sessions:[],phrases:[]};
+const S={view:'today',ctx:'all',tech:null,prompt:null,why:'',text:'',partial:'',rec:false,t0:0,dur:0,mode:'voice',sess:null,shown:0,ev:[],busy:false,sessions:[],phrases:[]};
 let dict=null,timer=null;
 
 /* ---------- storage: your Claude account when available, else this browser ---------- */
@@ -330,6 +346,20 @@ function findAll(text,list,cls){const lo=text.toLowerCase(),out=[];for(const w o
 function metrics(text,dur,mode){
  const words=text.trim()?text.trim().split(/\s+/).length:0,fl=findAll(text,FILL,'f'),hd=findAll(text,HEDGE,'h'),mins=dur/60;
  return{words,wpm:mode==='voice'&&dur>=8?Math.round(words/mins):null,fillers:fl.length,hedges:hd.length,fpm:dur>=8?r1(fl.length/mins):null,fl,hd}}
+
+/* ---------- delivery, from the timing of recognised words ---------- */
+const JOIN=new Set('and the a an to of so but because that we i is in with for our my this it are was will be or on at as if which you they their um uh er like basically actually'.split(' '));
+const wc=t=>t.trim()?t.trim().split(/\s+/).length:0;
+function wAt(g,t){let w=0;for(const e of g){if(e.t<=t)w=e.w;else break}return w}
+function delivery(ev,dur,text){
+ const g=[];let last=0;for(const e of ev){if(e.w>last){g.push(e);last=e.w}}
+ if(g.length<2)return null;
+ const words=text.trim().split(/\s+/),pauses=[];
+ for(let i=1;i<g.length;i++){const gap=r1(g[i].t-g[i-1].t);if(gap>=1){const at=g[i-1].w,wb=(words[at-1]||'').toLowerCase().replace(/[^a-z']/g,'');pauses.push({at,gap,mid:JOIN.has(wb),wb})}}
+ const think=r1(Math.max(0,g[0].t-0.4)),end=g[g.length-1].t,segs=[];
+ for(let t=0;t<end;t+=10){const e2=Math.min(end,t+10),len=e2-Math.max(t,think);if(len>=4)segs.push({t,wpm:Math.round((wAt(g,e2)-wAt(g,t))/len*60)})}
+ const paused=pauses.reduce((x,p)=>x+p.gap,0);
+ return{think,pauses,long:pauses.filter(p=>p.gap>=2).length,mid:pauses.filter(p=>p.mid).length,longest:pauses.length?Math.max(...pauses.map(p=>p.gap)):0,talk:Math.max(0,Math.min(100,Math.round((end-think-paused)/Math.max(1,dur)*100))),segs}}
 
 /* ---------- choosing today's technique and prompt ---------- */
 function best(s){return s.attempts.reduce((a,b)=>b.overall>a.overall?b:a)}
@@ -359,22 +389,25 @@ function renderLive(){
  const m=metrics(S.text+' '+S.partial,S.dur,S.mode);
  $('mW').textContent=m.words;$('mP').textContent=m.wpm??'–';$('mF').textContent=m.fillers;$('mH').textContent=m.hedges;
  $('cF').classList.toggle('bad',m.fillers>2);$('cH').classList.toggle('bad',m.hedges>2);
+ const dv=S.mode==='voice'&&S.ev.length?delivery(S.ev,S.dur,S.text+' '+S.partial):null;
+ $('mZ').textContent=dv?dv.pauses.length:'–';$('mL').textContent=dv&&dv.longest?dv.longest+'s':'–';$('cL').classList.toggle('bad',!!dv&&dv.longest>=2.5);
  $('go').disabled=S.rec||S.busy||m.words<5;
  $('mic').classList.toggle('on',S.rec);$('mic').setAttribute('aria-label',S.rec?'Stop':'Start speaking')}
 function streak(){const days=new Set(S.sessions.map(s=>s.date));const d=new Date();if(!days.has(dkey(d)))d.setDate(d.getDate()-1);let n=0;while(days.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 
-function annotate(text,fb){
+function annotate(text,fb,dl){
  const lo=text.toLowerCase(),r=[];
+ if(dl){const re=/\S+/g;let m,n=0;const ends=[];while((m=re.exec(text)))ends[++n]=m.index+m[0].length;for(const p of dl.pauses)if(ends[p.at]!=null)r.push({s:ends[p.at],e:ends[p.at],c:'p',p})}
  for(const f of (fb.fixes||[])){const q=String(f.quote||'').toLowerCase().trim();if(q.length>2){const i=lo.indexOf(q);if(i>=0)r.push({s:i,e:i+q.length,c:'q'})}}
  r.push(...findAll(text,FILL,'f'),...findAll(text,HEDGE,'h'));
  r.sort((a,b)=>a.s-b.s||(a.c==='q'?-1:1));
- let out='',pos=0;for(const x of r){if(x.s<pos)continue;out+=esc(text.slice(pos,x.s))+`<span class="${x.c}">${esc(text.slice(x.s,x.e))}</span>`;pos=x.e}
+ let out='',pos=0;for(const x of r){if(x.s<pos)continue;if(x.c==='p'){out+=esc(text.slice(pos,x.s))+`<span class="pz${x.p.mid?' mid':''}">‖ ${x.p.gap}s</span>`;pos=x.s;continue}out+=esc(text.slice(pos,x.s))+`<span class="${x.c}">${esc(text.slice(x.s,x.e))}</span>`;pos=x.e}
  return out+esc(text.slice(pos))}
 function renderFb(){
  const s=S.sess;if(!s||!s.attempts.length){$('vFb').hidden=true;return}
  $('vFb').hidden=false;const a=s.attempts[S.shown],fb=a.fb,prev=s.attempts[S.shown-1];
  $('atabs').innerHTML=s.attempts.map((x,i)=>`<button data-a="${i}" aria-pressed="${i===S.shown}">Attempt ${i+1} · ${x.overall}</button>`).join('');
- $('proof').innerHTML=annotate(a.text,fb);
+ $('proof').innerHTML=annotate(a.text,fb,a.dl);renderDelivery(a);
  $('techNote').innerHTML=`Technique, ${esc(TBY[s.tech].name)}: <b class="${fb.technique.applied?'':'no'}">${fb.technique.applied?'applied':'not applied'}</b>. ${esc(fb.technique.note)}`;
  $('ov').textContent=a.overall;
  const d=prev?r1(a.overall-prev.overall):null;$('dl').className='delta '+(d>0?'up':d<0?'down':'');$('dl').textContent=d==null?'':d===0?'no change vs attempt '+S.shown:(d>0?'+':'')+d+' vs attempt '+S.shown;
@@ -385,6 +418,13 @@ function renderFb(){
  $('rw').textContent=fb.rewrite;$('dr').textContent=fb.drill;
  $('phr').innerHTML=(fb.phrases||[]).length?(fb.phrases||[]).map((p,i)=>{const have=S.phrases.some(x=>x.weak===p.weak&&x.strong===p.strong);return`<div class="ph"><s>${esc(p.weak)}</s><span>→</span><strong>${esc(p.strong)}</strong><button class="btn" data-sp="${i}" ${have?'disabled':''}>${have?'Saved':'Save'}</button></div>`}).join(''):'<p class="hint">No phrase upgrades this time.</p>'}
 
+function renderDelivery(a){
+ const d=a.dl,el=$('dlv');
+ if(!d){el.innerHTML=`<div><h3>Delivery</h3><p class="hint">${a.mode==='voice'?'Not enough speech timing to measure delivery on this attempt.':'Typed answer, so there is no delivery to measure. Speak your next attempt.'}</p></div>`;return}
+ const t=[[d.think+'s','to your first word',d.think>3],[d.pauses.length,'pauses of 1s or more',false],[d.mid,'mid-sentence pauses',d.mid>1],[d.longest?d.longest+'s':'–','longest pause',d.longest>=2.5],[d.talk+'%','of the time speaking',d.talk<70],[a.wpm?a.wpm:'–','average words per minute',!!a.wpm&&(a.wpm<120||a.wpm>175)]];
+ const mx=220;
+ el.innerHTML=`<div><h3>Delivery</h3><div class="dfigs">${t.map(([v,l,b])=>`<div class="fig1${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>${a.fb.delivery?`<p class="dnote">${esc(a.fb.delivery)}</p>`:''}</div>
+ <div><h3>Pace across your answer</h3><div class="hint">Green band is 130–160 words per minute</div><div class="pace">${d.segs.length?d.segs.map(x=>`<div class="prw"><span>${mmss(x.t)}–${mmss(x.t+10)}</span><div class="tr"><span class="band2" style="left:${130/mx*100}%;width:${30/mx*100}%"></span><i class="${x.wpm<110||x.wpm>180?'off':''}" style="width:${Math.min(100,x.wpm/mx*100)}%"></i></div><b>${x.wpm} wpm</b></div>`).join(''):'<p class="hint">Speak for at least 15 seconds to see your pace change.</p>'}</div></div>`}
 function renderLibrary(){
  $('lib').innerHTML=PILLARS.map(([k,n])=>`<h2 style="margin-top:28px">${n}</h2><div class="lib">${TECH.filter(t=>t.p===k).map(t=>`<div class="lc"><div class="k">${n}</div><h3>${esc(t.name)}</h3><p>${esc(t.how)}</p><p class="ex">${esc(t.ex)}</p><button class="lnk" data-t="${t.id}">Practise this now</button></div>`).join('')}</div>`).join('')}
 
@@ -398,7 +438,7 @@ function renderProgress(){
  $('pp').innerHTML=PILLARS.map(([k,n])=>{const v=pa[k];return`<div class="prow"><span>${n}</span><div class="pbar"><i class="${k===low?'low':''}" style="width:${(v||0)*10}%"></i></div><b>${v==null?'–':r1(v)}</b></div>`}).join('');
  $('pw').textContent=low?'Weakest: '+PNAME[low]+'. Today\'s drill targets it.':'';
  $('pempty').hidden=ss.length>0;
- $('hist').innerHTML=ss.slice(-30).reverse().map(s=>{const p=PBY[s.prompt],f=s.attempts[0],b=best(s);return`<tr><td data-l="Date" style="white-space:nowrap">${esc(s.date)}</td><td data-l="Prompt">${esc(p?p.text:s.prompt)}</td><td data-l="Technique">${esc(TBY[s.tech]?TBY[s.tech].name:'')}</td><td class="n" data-l="First">${f.overall}</td><td class="n" data-l="Best">${b.overall}</td><td class="n" data-l="Fillers/min">${f.fpm??'–'}</td><td class="n" data-l="WPM">${f.wpm??'–'}</td></tr>`}).join('');
+ $('hist').innerHTML=ss.slice(-30).reverse().map(s=>{const p=PBY[s.prompt],f=s.attempts[0],b=best(s);return`<tr><td data-l="Date" style="white-space:nowrap">${esc(s.date)}</td><td data-l="Prompt">${esc(p?p.text:s.prompt)}</td><td data-l="Technique">${esc(TBY[s.tech]?TBY[s.tech].name:'')}</td><td class="n" data-l="First">${f.overall}</td><td class="n" data-l="Best">${b.overall}</td><td class="n" data-l="Fillers/min">${f.fpm??'–'}</td><td class="n" data-l="WPM">${f.wpm??'–'}</td><td class="n" data-l="Long pauses">${f.dl?f.dl.long:'–'}</td></tr>`}).join('');
  drawChart()}
 const chs=$('chs');
 function drawChart(){
@@ -434,12 +474,13 @@ function setView(v){
 function tick(){S.dur=(Date.now()-S.t0)/1000;renderClock();renderLive()}
 function startRec(){
  if(S.busy)return;$('err').hidden=true;
- S.text='';S.partial='';S.dur=0;S.mode=dict?'voice':'typed';
+ S.text='';S.partial='';S.dur=0;S.ev=[];S.mode=dict?'voice':'typed';
  if(dict){dict.start().catch(e=>{stopTimer();S.rec=false;S.mode='typed';showErr((e&&e.code)==='not_granted'?'Microphone access was refused. Type your answer instead.':'The microphone did not start. Try again, or type your answer.');renderLive()})}
  else{$('tx').focus()}
  S.rec=true;S.t0=Date.now();clearInterval(timer);timer=setInterval(tick,250);renderLive()}
 function stopTimer(){clearInterval(timer);timer=null;if(S.t0)S.dur=(Date.now()-S.t0)/1000;renderClock()}
 async function stopRec(){S.rec=false;stopTimer();renderLive();if(dict){try{await dict.stop()}catch(e){}}if(S.partial){S.text=(S.text+' '+S.partial).trim();S.partial=''}renderLive()}
+function mark(){if(S.rec&&S.t0)S.ev.push({t:r1((Date.now()-S.t0)/1000),w:wc(S.text+' '+S.partial)})}
 function toggleRec(){S.rec?stopRec():startRec()}
 function showErr(m){$('err').textContent=m;$('err').hidden=false}
 
@@ -452,7 +493,7 @@ ${a.mode==='voice'?'The transcript comes from live speech recognition: ignore mi
 
 SCENARIO (${ctx}): ${p.text}
 TECHNIQUE BEING PRACTISED: ${t.name}. ${t.how}
-TIME TARGET: ${p.sec}s. ACTUAL: ${Math.round(a.dur)}s. WORDS: ${a.words}.${a.wpm?' PACE: '+a.wpm+' wpm (target 130-160).':''} FILLERS DETECTED: ${a.fillers}. HEDGES DETECTED: ${a.hedges}.
+TIME TARGET: ${p.sec}s. ACTUAL: ${Math.round(a.dur)}s. WORDS: ${a.words}.${a.wpm?' PACE: '+a.wpm+' wpm (target 130-160).':''} FILLERS DETECTED: ${a.fillers}. HEDGES DETECTED: ${a.hedges}.${a.dl?`\nDELIVERY (measured from speech timing): time to first word ${a.dl.think}s. Pauses of 1s or more: ${a.dl.pauses.length} (2s or more: ${a.dl.long}; mid-sentence, after a word like "and" or "the": ${a.dl.mid}). Longest pause: ${a.dl.longest}s${(a.dl.pauses.find(p=>p.gap===a.dl.longest)||{}).wb?' after "'+a.dl.pauses.find(p=>p.gap===a.dl.longest).wb+'"':''}. Pace by 10-second window: ${a.dl.segs.map(x=>x.wpm).join(', ')||'n/a'} wpm. Speaking time: ${a.dl.talk}% of the recording.\nStrong delivery: under 3s to the first word, short deliberate pauses at the end of a point and none mid-sentence, steady pace of 130-160 wpm that slows for the key point. Count delivery in the presence score.`:''}
 ${prev?`PREVIOUS ATTEMPT scored ${prev.overall}/10. Its transcript: """${prev.text}""" Your instruction for this retry was: "${prev.fb.drill}". In the verdict, say plainly whether this attempt actually improved and on what.\n`:''}
 TRANSCRIPT:
 """${a.text}"""
@@ -465,21 +506,21 @@ Score each pillar from 1 to 10, where 5 = average professional, 7 = strong senio
 - presence: conviction, no hedging or filler, owns the point
 
 Reply with JSON only:
-{"scores":{"structure":n,"clarity":n,"concision":n,"precision":n,"presence":n},"overall":n,"verdict":"one blunt sentence: the biggest problem, or the real improvement","technique":{"applied":true,"note":"one sentence on how well the technique was used"},"fixes":[{"quote":"words copied exactly from the transcript","problem":"what is wrong with them","fix":"what to say instead"}],"rewrite":"the same answer as a top executive would say it aloud: same facts, spoken register, within the time target","phrases":[{"weak":"a phrase they used","strong":"a stronger replacement"}],"drill":"one concrete instruction for the next attempt"}
+{"scores":{"structure":n,"clarity":n,"concision":n,"precision":n,"presence":n},"overall":n,"verdict":"one blunt sentence: the biggest problem, or the real improvement","technique":{"applied":true,"note":"one sentence on how well the technique was used"},"fixes":[{"quote":"words copied exactly from the transcript","problem":"what is wrong with them","fix":"what to say instead"}],"rewrite":"the same answer as a top executive would say it aloud: same facts, spoken register, within the time target","phrases":[{"weak":"a phrase they used","strong":"a stronger replacement"}],"delivery":"${a.dl?'two sentences on rhythm, pausing and pace that cite the measurements':''}","drill":"one concrete instruction for the next attempt"}
 At most 3 fixes, most important first. At most 3 phrases. overall has one decimal place.`}
 function clean(fb){
  const n=v=>Math.max(1,Math.min(10,Math.round(Number(v)||1)));const sc={};for(const [k] of PILLARS)sc[k]=n(fb&&fb.scores&&fb.scores[k]);
  const ov=Number(fb&&fb.overall);
  return{scores:sc,overall:r1(isFinite(ov)&&ov>0?Math.min(10,ov):avg(Object.values(sc))),verdict:String(fb.verdict||''),technique:{applied:!!(fb.technique&&fb.technique.applied),note:String(fb.technique&&fb.technique.note||'')},
   fixes:(Array.isArray(fb.fixes)?fb.fixes:[]).slice(0,3).map(f=>({quote:String(f.quote||''),problem:String(f.problem||''),fix:String(f.fix||'')})),
-  rewrite:String(fb.rewrite||''),phrases:(Array.isArray(fb.phrases)?fb.phrases:[]).slice(0,3).map(p=>({weak:String(p.weak||''),strong:String(p.strong||'')})).filter(p=>p.weak&&p.strong),drill:String(fb.drill||'')}}
+  rewrite:String(fb.rewrite||''),delivery:String(fb.delivery||''),phrases:(Array.isArray(fb.phrases)?fb.phrases:[]).slice(0,3).map(p=>({weak:String(p.weak||''),strong:String(p.strong||'')})).filter(p=>p.weak&&p.strong),drill:String(fb.drill||'')}}
 async function analyze(){
  if(S.rec)await stopRec();
  const text=S.text.trim();if(text.split(/\s+/).length<5)return;if(S.dur<1)S.mode='typed';
  const sample=await use('sample');if(!sample){showErr('Coaching needs Claude. Open this page on claude.ai, signed in.');return}
  if(!S.sess)S.sess={id:'s'+Date.now(),ts:Date.now(),date:dkey(new Date()),prompt:S.prompt.id,ctx:S.prompt.ctx,tech:S.tech.id,attempts:[]};
  const m=metrics(text,S.dur,S.mode);
- const a={text,dur:Math.round(S.dur),mode:S.mode,words:m.words,wpm:m.wpm,fillers:m.fillers,hedges:m.hedges,fpm:m.fpm};
+ const a={text,dur:Math.round(S.dur),mode:S.mode,words:m.words,wpm:m.wpm,fillers:m.fillers,hedges:m.hedges,fpm:m.fpm,dl:S.mode==='voice'?delivery(S.ev,S.dur,text):null};
  const prev=S.sess.attempts[S.sess.attempts.length-1];
  S.busy=true;$('go').textContent='Coach is reading…';$('err').hidden=true;renderLive();
  try{
@@ -519,8 +560,8 @@ S.prompt=pickPrompt();{const [t,w]=pickTech();S.tech=t;S.why=w}
 renderHero();renderLive();
 use('dictation').then(d=>{dict=d;
  if(!d){$('mhint').textContent='Voice input is not available in this view (it needs Chrome, Edge or the Claude desktop app). Type your answer; the clock starts when you begin typing.';return}
- d.onPartial(({text})=>{S.partial=text;renderLive()});
- d.onFinal(({text})=>{S.text=(S.text+' '+text).trim();S.partial='';renderLive()});
+ d.onPartial(({text})=>{S.partial=text;mark();renderLive()});
+ d.onFinal(({text})=>{S.text=(S.text+' '+text).trim();S.partial='';mark();renderLive()});
  d.onState(({state})=>{if(state==='idle'&&S.rec){S.rec=false;stopTimer();renderLive()}})});
 (async()=>{
  const to=setTimeout(()=>{$('store').textContent='Saved history could not be reached yet.'},10000);
