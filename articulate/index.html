@@ -124,6 +124,7 @@ textarea:focus,button:focus-visible,input:focus{outline:3px solid var(--bink);ou
 .askf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .askf textarea{min-height:56px;font:16px/1.5 Inter,sans-serif;padding:12px 14px}
 @media(max-width:600px){.askf{grid-template-columns:minmax(0,1fr)}}
+.moves{margin:0 0 14px;padding-left:1.2em;font-size:15px}.moves li{margin:5px 0}
 .drill{background:var(--blue);color:#fff;border-radius:12px;padding:18px 20px}
 .drill p{font:500 19px/1.4 Spectral,serif;margin:6px 0 0}
 .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -165,6 +166,18 @@ textarea:focus,button:focus-visible,input:focus{outline:3px solid var(--bink);ou
 .cprog .pbar{flex:1}
 @media(max-width:860px){.course{grid-template-columns:minmax(0,1fr)}.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));column-gap:16px}}
 @media(max-width:700px){.ideas,.two,.ldr{grid-template-columns:minmax(0,1fr)}}
+.lessons .pl{font-size:13px;color:var(--mute);padding:14px 6px 4px;border-bottom:1px solid var(--line)}
+.fw{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;counter-reset:fw}
+.fw li{counter-increment:fw;background:var(--blue);color:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.fw b{font:600 20px Spectral,serif}.fw b::before{content:counter(fw) "  ";opacity:.6}
+.fw span{font-size:15px;opacity:.92}
+.fw q{font:italic 500 16px Spectral,serif;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,.3)}
+.exs .seg{margin:8px 0;font:500 17px/1.5 Spectral,serif}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;background:color-mix(in srgb,var(--bink) 14%,transparent);color:var(--bink);border-radius:4px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+.tag.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.selfc{margin-top:26px;border-left:3px solid var(--ok);padding:4px 0 4px 16px}
+.selfc span{font-size:14px;color:var(--mute)}.selfc p{font:500 20px/1.4 Spectral,serif;margin:4px 0 0}
+.fwm{font-size:14px;font-weight:600;color:var(--bink);margin:0 0 8px}
 .lib{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:18px;margin-top:20px}
 .lc{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column}
 .lc .k{font-size:14px;color:var(--mute)}
@@ -272,8 +285,9 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
    <div class="fixes" id="fixes"></div>
    <div class="rw">
     <div>
-     <h3>How a top executive would say it</h3>
+     <h3 id="rwh">How a world-class business communicator would say it</h3>
      <p class="rwt" id="rw"></p>
+     <ul class="moves" id="mv"></ul>
      <button class="btn" id="cp">Copy</button> <span class="hint">Read it out loud twice before you retry.</span>
     </div>
     <div>
@@ -298,7 +312,7 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
  </section>
 
  <section class="band" id="vCourse" hidden><div class="wrap course"><div><div class="cprog" id="cprog"></div><ol class="lessons" id="lesl"></ol></div><article id="lesv"></article></div></section>
- <section class="band" id="vLibrary" hidden><div class="wrap"><div id="lib"></div></div></section>
+ <section class="band" id="vLibrary" hidden><div class="wrap course"><div><ol class="lessons" id="tlist"></ol></div><article id="lib"></article></div></section>
 
  <section class="band" id="vProgress" hidden>
   <div class="wrap">
@@ -341,6 +355,106 @@ const TECH=[
 {id:'pause',p:'presence',name:'Pause, do not fill',how:'When you need a second, go silent. A pause sounds confident; a filler sounds unsure.',ex:'"Our biggest risk is… [pause] …timing."'},
 {id:'bridge',p:'presence',name:'Acknowledge, bridge, answer',how:'For tough questions: acknowledge the concern in one line, bridge, then answer with your point.',ex:'"That is a fair concern. What the data actually shows is… so my answer is yes, with one condition."'}];
 const TBY=Object.fromEntries(TECH.map(t=>[t.id,t]));
+const GUIDE={
+bluf:{what:"Bottom line up front: give your conclusion before your reasoning. It comes from Barbara Minto's Pyramid Principle, developed at McKinsey, and from military briefing practice. Busy senior listeners decide in the first sentence whether to keep listening, so give them the answer there.",
+ when:["A senior person asks you a direct question","Status updates and recommendations","Emails and messages","Any time the listener is busy or impatient"],
+ steps:[["Answer","Your conclusion or recommendation in one sentence.","My recommendation is…"],["Support","Two or three reasons, most important first.","There are two reasons…"],["Evidence","One number or example behind your strongest reason.","For example, last quarter…"],["Next step","What happens now, or what you need from them.","So I suggest we…"]],
+ biz:[["Answer","We should pause TikTok spend this month."],["Support","Cost per lead has tripled, and Meta is converting at half the cost."],["Evidence","Over the last two weeks, TikTok leads rose from 4 to 12 dollars each."],["Next step","I will move the budget on Monday unless you see a reason not to."]],
+ soc:[["Answer","Best trip I have had in years."],["Support","Great food, and everything was walkable."],["Evidence","We found a tiny café in Lisbon and went back four times."],["Next step","Have you been to Portugal?"]],
+ mistakes:["Building up to the answer with background first","Giving the answer, then undermining it with hedges","Listing five reasons when two strong ones would do"],
+ check:"If they stopped you after one sentence, would they already know your point?"},
+prep:{what:"Point, Reason, Example, Point: a four-step paragraph for any opinion or persuasive answer. It is a staple of debate coaching and media training because it is short, logical and ends stronger than it began.",
+ when:["Being asked for your opinion","Impromptu questions in meetings or interviews","Persuading someone in under a minute"],
+ steps:[["Point","State your position plainly.","I believe…"],["Reason","Why it is true.","Because…"],["Example","Proof the listener can picture.","For instance…"],["Point","Restate it, sharpened with the implication.","That is why…"]],
+ biz:[["Point","Creators should lead this launch."],["Reason","Skincare buyers trust peers more than brands."],["Example","When we launched the vitamin C serum, creator posts drove four times the saves of our brand ads."],["Point","So let us put 60% of the budget behind creators."]],
+ soc:[["Point","You have to try climbing."],["Reason","It is the only workout where I forget I am exercising."],["Example","Last week I spent two hours on one wall and never checked my phone."],["Point","Honestly, it is the best stress relief I have found."]],
+ mistakes:["An example so long the point gets lost","Repeating the first point word for word instead of sharpening it","Skipping the reason and jumping to anecdotes"],
+ check:"Is my example concrete enough for the listener to picture?"},
+sowhat:{what:"What, so what, now what: a three-step frame from reflective practice, widely used for executive updates. It forces you past the facts to their meaning and to action, which is what leaders actually need.",
+ when:["Status updates and results","Reporting a problem or incident","Delivering bad news","Weekly or monthly reviews"],
+ steps:[["What","The fact or event, stated neutrally.","Here is what happened:"],["So what","Why it matters to this audience.","That matters because…"],["Now what","The action, owner and date.","Next, I will…"]],
+ biz:[["What","Reach fell 18% in the third quarter."],["So what","That puts the December sales target at risk, because reach drives 70% of new customers."],["Now what","I am moving 20% of budget to the two formats still growing, and I will report back in two weeks."]],
+ soc:[["What","I changed jobs last month."],["So what","It is my first time managing a team, which is exciting and terrifying."],["Now what","Right now I am learning everyone's name and coffee order."]],
+ mistakes:["Lots of what, no so what","A vague now what with no owner or date","Giving the so what for you, not for the listener"],
+ check:"Did I say why it matters to this particular listener?"},
+scqa:{what:"Situation, Complication, Question, Answer: Barbara Minto's storyline for proposals, used at top consultancies to open presentations and board papers. It creates tension and then resolves it with your recommendation.",
+ when:["Pitches and proposals","Opening a presentation","Board papers and strategy memos","Explaining why change is needed"],
+ steps:[["Situation","Context the listener already agrees with.","Today…"],["Complication","What changed: the tension or threat.","But…"],["Question","The question that raises; it can be left implicit.","So how do we…?"],["Answer","Your recommendation.","We should…"]],
+ biz:[["Situation","Your brand owns search in its category."],["Complication","But younger buyers now discover products on TikTok, where you are invisible."],["Question","So how do you get found there?"],["Answer","With an always-on creator programme, starting with ten creators next month."]],
+ soc:[["Situation","We always went to Bali on holiday."],["Complication","Last year it was so crowded we spent more time in traffic than on the beach."],["Question","So where else could we go?"],["Answer","We found Flores: quieter, wilder and better diving."]],
+ mistakes:["A long situation that bores the listener","A complication with no real tension","An answer that does not match the question you raised"],
+ check:"Would the listener nod at the situation and feel the complication?"},
+close:{what:"Land the close: the end of an answer is what people remember and repeat. Speechwriters design the last line first. A strong close signals the end, sums up, makes the ask and then stops.",
+ when:["The end of every answer","Pitches and presentations","Meetings where you need a decision"],
+ steps:[["Signal","Tell them you are closing.","To close…"],["Summarise","The one thing to remember, in a line.","The one thing to remember is…"],["Ask","The decision, action or next step.","So my ask is…"],["Stop","Stop speaking and hold the silence.","(silence)"]],
+ biz:[["Signal","To close:"],["Summarise","this pilot costs less than one month of display spend and tells us in six weeks whether creators can carry the launch."],["Ask","My ask is your approval today."],["Stop","(silence)"]],
+ soc:[["Signal","Anyway,"],["Summarise","that is why I will never book a 6 a.m. flight again."],["Ask","What about you? Any travel disasters?"],["Stop","(listen)"]],
+ mistakes:["Trailing off with so yeah, that is it","Adding new points after the close","Ending with does that make sense?, which invites doubt"],
+ check:"Is my last sentence the one I want them to repeat?"},
+three:{what:"The rule of three: listeners remember three items far better than two or five. Orators from Cicero to modern CEOs use the tricolon because it sounds complete and is easy to repeat.",
+ when:["Giving reasons or options","Agendas and summaries","Anything you want people to remember"],
+ steps:[["Announce","Say the number up front.","There are three reasons."],["Name","Label each one in a word or two, in parallel form.","Cost, speed and control."],["Develop","One sentence on each, in order.","First, cost…"],["Tie","Link the three back to your point.","Together, that is why…"]],
+ biz:[["Announce","Three reasons to move budget to TikTok:"],["Name","cheaper leads, younger customers and faster testing."],["Develop","Leads cost a third less. Two-thirds of the audience is under 30. And we can test ten hooks a week instead of two."],["Tie","Together, that makes it our best growth bet this quarter."]],
+ soc:[["Announce","Lisbon wins on three counts:"],["Name","the food, the light and the walking."],["Develop","Custard tarts on every corner, golden light every evening, and you never need a taxi."],["Tie","I would go back tomorrow."]],
+ mistakes:["Forcing a third point when you only have two","Labels that are not parallel","Announcing three and giving four"],
+ check:"Could the listener repeat my three labels afterwards?"},
+signpost:{what:"Signposting: spoken words that tell the listener where they are, like road signs. Readers can see a page's structure; listeners cannot, so great speakers say it out loud.",
+ when:["Anything longer than a minute","Calls without slides","Complex updates with several parts"],
+ steps:[["Preview","Give the map of what is coming.","Two things today…"],["Transition","Mark each move.","Second… / Now, the risk…"],["Recap","Show where you have got to.","So far…"],["Conclude","Mark the end.","To sum up…"]],
+ biz:[["Preview","Two things today: where the campaign stands, and what I need from you."],["Transition","First, where we stand: we are on budget and two weeks ahead. Second, what I need: sign-off on the new creative by Friday."],["Recap","So we are in good shape, with one decision outstanding."],["Conclude","To sum up: approve the creative by Friday and we launch on time."]],
+ soc:[["Preview","Two bits of news: one good, one ridiculous."],["Transition","The good news: I got the job. The ridiculous news: I start on my wedding day."],["Recap","So, a big month."],["Conclude","Anyway, I need a very understanding new boss."]],
+ mistakes:["Heavy signposting in a 20-second answer","A preview that does not match what follows","Losing count of your own points"],
+ check:"Could a listener sketch my structure from memory?"},
+star:{what:"Situation, Task, Action, Result: the standard structure for behavioural interviews at top employers, and the quickest way to tell a work story with proof. The action is the heart; the result proves it.",
+ when:["Interview questions about your experience","Giving an example to support a point","Telling a success or failure story"],
+ steps:[["Situation","The context in one sentence.","Last year…"],["Task","Your responsibility and what was at stake.","I had to…"],["Action","What you did: I, not we, with two or three specifics.","So I…"],["Result","The outcome with a number, and the lesson.","As a result…"]],
+ biz:[["Situation","A key client told us they were moving their account."],["Task","I had one week to win them back, or we would lose 20% of our revenue."],["Action","I rebuilt the plan around their own sales data and presented it to their CEO myself."],["Result","They renewed for two years, and I now start every account with their sales data."]],
+ soc:[["Situation","Our flight to a family wedding was cancelled in Rome."],["Task","I had to get six of us to Florence by noon."],["Action","I rented the last minivan at the airport and we drove at dawn."],["Result","We arrived with twenty minutes to spare, and I have been the family travel fixer ever since."]],
+ mistakes:["Spending half the time on the situation","Saying we so your own role disappears","No result, or a result without a number"],
+ check:"Is the action at least half of my story?"},
+oneidea:{what:"One sentence, one idea: in speech, long sentences overload the listener. The plain English movement and every great speechwriter teach the same rule: one idea per sentence, about one breath long.",
+ when:["Explaining anything complex","Delivering numbers","Speaking under pressure"],
+ steps:[["Split","Break any sentence that holds two ideas.","…. Then…"],["Front-load","Put who does what at the start.","We cut…"],["Stop","End with a full stop and a short pause.","(pause)"],["Link","Join ideas with short connectors.","So… / But… / Which means…"]],
+ biz:[["Split","The campaign worked. Sales rose 12%."],["Front-load","But margin fell 3 points."],["Stop","We discounted too deeply."],["Link","So next time, we cap discounts at 15%."]],
+ soc:[["Split","We moved last month. New flat, new city."],["Front-load","We still have no furniture."],["Stop","We eat dinner on the floor."],["Link","Which is weirdly romantic."]],
+ mistakes:["Chaining clauses with and… and… and…","Asides in the middle of a sentence","Sentences that need a second breath"],
+ check:"Can I say each sentence in one breath?"},
+cut:{what:"Cut the warm-up: most people spend their first ten seconds clearing their throat in words. Those are the seconds when attention is highest, so the best communicators start with substance.",
+ when:["The first line of any answer","Opening a meeting or presentation","Answering a question you were not ready for"],
+ steps:[["Spot","Notice the runway phrases.","So basically… / Just to give context…"],["Delete","Remove them completely.","(nothing)"],["Start strong","Make your first words carry information.","Sales are down 9%."],["Add context later","Only if the listener needs it.","The reason is…"]],
+ biz:[["Before","So, just to give a bit of context on where we are and what I wanted to talk about today…"],["After","Sales are down 9%, and I know why."]],
+ soc:[["Before","So, it is kind of a long story, but basically…"],["After","I got locked out of my own wedding."]],
+ mistakes:["Apologising for taking time","Restating the question before answering","Opening with great question"],
+ check:"Do my first five words carry information?"},
+verbs:{what:"Precise verbs and numbers: vague words make you sound unsure and give the listener nothing to hold. Exact verbs, numbers and named things make you sound like the expert in the room.",
+ when:["Recommendations and plans","Reporting results","Describing anything you want people to picture"],
+ steps:[["Find","Spot vague words: thing, stuff, a lot, look into, deal with, improve.","—"],["Replace","Swap in an exact verb.","look into → audit, test, compare"],["Quantify","Turn amounts into numbers.","a lot → 40%"],["Name","Make people and things specific.","people → mid-size skincare brands"]],
+ biz:[["Before","We will look into improving engagement a lot."],["After","We will test three new hooks and lift engagement from 2% to 3% by March."]],
+ soc:[["Before","The food was really nice."],["After","The grilled octopus was so tender I ordered it twice."]],
+ mistakes:["Inventing numbers you cannot back up","Replacing vague words with jargon","Packing in so many numbers nobody can follow"],
+ check:"Could someone check or picture every claim I made?"},
+hedges:{what:"Drop the hedges: words like I think, maybe and just signal doubt even when you are sure. The best communicators state their view plainly and name real uncertainty once, precisely.",
+ when:["Recommendations","Disagreeing with someone senior","Any time you want to be taken seriously"],
+ steps:[["Notice","Hear the hedges: I think, maybe, just, kind of, sort of, I guess, a bit.","—"],["Delete","Remove them.","(nothing)"],["State","Say the view as a statement.","We should…"],["Qualify once","Name the one real uncertainty, at the end.","The one risk is…"]],
+ biz:[["Before","I just think maybe we could kind of try a smaller test first?"],["After","We should start with a smaller test. The one risk is that two weeks may be too short to read the results."]],
+ soc:[["Before","I am kind of into running, I guess."],["After","I am into running. I did my first half marathon in March."]],
+ mistakes:["Swapping hedges for arrogance","Hiding real uncertainty instead of stating it precisely","Qualifying before the point instead of after"],
+ check:"Did I qualify at most once, and only at the end?"},
+pause:{what:"Pause, do not fill: silence sounds like confidence; um and uh sound like searching. Great speakers use deliberate pauses to think, to stress a point and to let it land.",
+ when:["Whenever you need a second to think","Just before and after your key point","Answering tough questions"],
+ steps:[["Breathe","Take a breath before you start.","(breath)"],["Full stops","Pause for a beat at the end of each sentence.","(one beat)"],["Spotlight","Pause before and after your key point.","(two beats)"],["Swap","When you feel a filler coming, close your mouth instead.","(silence)"]],
+ biz:[["Spotlight","Our biggest risk is… (pause) timing."],["Full stops","Everything else we can fix. (pause) Timing we cannot."]],
+ soc:[["Spotlight","And the person sitting next to me… (pause) was my old boss."],["Full stops","We had a very long flight. (pause) In silence."]],
+ mistakes:["Pausing mid-phrase, after and or the","So many dramatic pauses it sounds theatrical","Rushing straight on after the key line"],
+ check:"Are my pauses at full stops and around my key point, not mid-sentence?"},
+bridge:{what:"Acknowledge, bridge, answer: the core media-training technique for tough questions. It shows you heard the concern, moves to solid ground, and delivers your point without dodging or getting defensive.",
+ when:["Hostile or sceptical questions","Challenges from senior people or the board","Media and public Q&A"],
+ steps:[["Acknowledge","Recognise the concern in one line.","That is a fair concern."],["Bridge","Move to what you know.","What the data shows is…"],["Answer","Give your point with evidence.","So my answer is…"],["Close","Land it, briefly.","That is why I am confident…"]],
+ biz:[["Acknowledge","That is a fair concern: brand spend is harder to measure."],["Bridge","What we can measure is search demand."],["Answer","Every brand burst last year lifted branded search by 20 to 30% within a month."],["Close","So brand is not a cost we cannot see. It shows up in search."]],
+ soc:[["Acknowledge","Some of it is, fair enough."],["Bridge","What I love is the other side of it."],["Answer","Last year we helped a two-person skincare company get into national stores."],["Close","That is the bit that keeps me in it."]],
+ mistakes:["Dodging the question","Arguing with the premise aggressively","A bridge so long you never answer"],
+ check:"Did I actually answer the question they asked?"}};
+
 const CTX=[['all','All'],['everyday','Everyday'],['meetings','Meetings'],['leadership','Leadership']];
 const PROMPTS=[
 ['e1','everyday',45,'Someone at a dinner asks what you do. Make it interesting.'],
@@ -522,7 +636,7 @@ function renderHero(){
  $('pmeta').textContent=(CTX.find(c=>c[0]===p.ctx)[1])+' · '+p.sec+' seconds'+(S.sess?' · attempt '+(S.sess.attempts.length+1):'');
  $('ptext').textContent=p.text;
  $('ctx').innerHTML=CTX.map(([k,n])=>`<button class="pill" data-c="${k}" aria-pressed="${S.ctx===k}">${n}</button>`).join('')+'<button class="pill" id="another">Another prompt</button>';
- $('tcard').innerHTML=`<div class="k">${t.lesson?'Course lesson':'Technique to use'} · ${esc(PNAME[t.p])}</div><h3>${esc(t.name)}</h3><p>${esc(t.how)}</p><p class="ex">${esc(t.ex)}</p><div class="why">${esc(S.why)}</div>${t.lesson?`<button class="lnk" data-ol="${t.lesson}">Back to the lesson</button>`:`<button class="lnk" id="chT">Choose another technique</button><br><button class="lnk" data-ol="${nextLesson().n}">Or continue the course: Lesson ${nextLesson().n}, ${esc(nextLesson().title)}</button>`}`;
+ $('tcard').innerHTML=`<div class="k">${t.lesson?'Course lesson':'Technique to use'} · ${esc(PNAME[t.p])}</div><h3>${esc(t.name)}</h3>${GUIDE[t.id]?`<div class="fwm">${GUIDE[t.id].steps.map(x=>esc(x[0])).join(' → ')}</div>`:''}<p>${esc(t.how)}</p><p class="ex">${esc(t.ex)}</p><div class="why">${esc(S.why)}</div>${t.lesson?`<button class="lnk" data-ol="${t.lesson}">Back to the lesson</button>`:`<button class="lnk" data-tg="${t.id}">Read the full guide</button><br><button class="lnk" id="chT">Choose another technique</button><br><button class="lnk" data-ol="${nextLesson().n}">Or continue the course: Lesson ${nextLesson().n}, ${esc(nextLesson().title)}</button>`}`;
  renderClock()}
 function renderClock(){const tgt=S.prompt.sec,d=S.dur;$('clock').innerHTML=mmss(d)+' <small>/ '+mmss(tgt)+'</small>';const i=$('trk');i.style.width=Math.min(100,d/tgt*100)+'%';i.classList.toggle('over',d>tgt)}
 function renderLive(){
@@ -557,7 +671,7 @@ function renderFb(){
  $('pills').innerHTML=PILLARS.map(([k,n])=>{const v=fb.scores[k];return`<div class="prow"><span>${n}</span><div class="pbar"><i class="${v<5?'low':''}" style="width:${v*10}%"></i></div><b>${v}</b></div>`}).join('')+
   `<p class="note">${a.words} words in ${mmss(a.dur)}${a.wpm?' · '+a.wpm+' wpm':''} · ${a.fillers} fillers · ${a.hedges} hedges</p>`;
  $('fixes').innerHTML=(fb.fixes||[]).map(f=>`<div class="fix"><q>${esc(f.quote)}</q><p>${esc(f.problem)}</p><p class="to">${esc(f.fix)}</p></div>`).join('');
- $('rw').textContent=fb.rewrite;$('dr').textContent=fb.drill;
+ $('rw').textContent=fb.rewrite;$('rwh').textContent=bench(s.ctx).label;$('mv').innerHTML=(fb.moves||[]).map(m=>`<li>${esc(m)}</li>`).join('');$('dr').textContent=fb.drill;
  $('phr').innerHTML=(fb.phrases||[]).length?(fb.phrases||[]).map((p,i)=>{const have=S.phrases.some(x=>x.weak===p.weak&&x.strong===p.strong);return`<div class="ph"><s>${esc(p.weak)}</s><span>→</span><strong>${esc(p.strong)}</strong><button class="btn" data-sp="${i}" ${have?'disabled':''}>${have?'Saved':'Save'}</button></div>`}).join(''):'<p class="hint">No phrase upgrades this time.</p>';renderAsk()}
 const clip=(t,n)=>t.length>n?t.slice(0,n-1).trim()+'…':t;
 const tidy=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'').trim();
@@ -571,8 +685,10 @@ function renderAsk(){
  $('askB').disabled=!!S.asking;$('askB').textContent=S.asking?'Answering…':'Ask'}
 function askContext(a){
  const t=TBY[S.sess.tech],p=PBY[S.sess.prompt]||{text:S.sess.ptext,sec:''},fb=a.fb,d=a.dl;
- return `You are the same direct, demanding executive communication coach who just gave the feedback below. The learner is a marketing strategist moving into top management. They want blunt honesty whatever their feelings, in international business English. They are now asking follow-up questions about your feedback.
-How to answer: speak to them directly, specific to their transcript, usually under 150 words. Use short paragraphs or a short list. Show the exact words they could say whenever that helps. If they push back, hold your view when you are right and concede plainly when they make a fair point. Do not use markdown headings or bold. Stay on communication coaching.
+ const B=bench(S.sess.ctx);
+ return `You are the elite communication coach who just gave the feedback below. Your benchmark is ${B.who}. ${B.hall}
+The learner is a marketing strategist moving into top management. They want blunt honesty whatever their feelings, in international business English. They are now asking follow-up questions about your feedback.
+How to answer: model the standard you teach. Lead with the direct answer in one sentence, then the reasoning, then the exact words they could say, and end with one thing to practise. Teach like the best professor at a top business school: precise and insightful, naming the principle when it helps (for example Pyramid Principle, SCQA, threading, the curse of knowledge, acknowledge-bridge-answer). Be specific to their transcript, usually under 170 words, in short paragraphs or a short list. If they push back, hold your view when you are right and concede plainly when they make a fair point. Do not use markdown headings or bold. Stay on communication coaching.
 
 SCENARIO: ${p.text}${p.sec?' ('+p.sec+' seconds)':''}
 TECHNIQUE: ${t?t.name+'. '+t.how:''}${t&&t.crit?' Lesson criteria: '+t.crit:''}
@@ -636,7 +752,17 @@ Reply with JSON only: {"ctx":"everyday" or "meetings" or "leadership","sec":30 o
  catch(e){msg=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not write a question this time. Try again.'}
  S.genBusy=false;renderCourse();$('genMsg').textContent=msg}
 function renderLibrary(){
- $('lib').innerHTML=PILLARS.map(([k,n])=>`<h2 style="margin-top:28px">${n}</h2><div class="lib">${TECH.filter(t=>t.p===k).map(t=>`<div class="lc"><div class="k">${n}</div><h3>${esc(t.name)}</h3><p>${esc(t.how)}</p><p class="ex">${esc(t.ex)}</p><button class="lnk" data-t="${t.id}">Practise this now</button></div>`).join('')}</div>`).join('')}
+ if(!S.tsel||!GUIDE[S.tsel])S.tsel=S.tech&&GUIDE[S.tech.id]?S.tech.id:'bluf';
+ $('tlist').innerHTML=PILLARS.map(([k,n])=>`<li class="pl">${n}</li>`+TECH.filter(t=>t.p===k).map(t=>`<li><button data-tg="${t.id}" aria-current="${S.tsel===t.id}"><span class="no"></span><span>${esc(t.name)}</span><span class="st">${GUIDE[t.id].steps.length} steps</span></button></li>`).join('')).join('');
+ const t=TBY[S.tsel],g=GUIDE[t.id];
+ const exm=(arr)=>arr.map(([l,x])=>`<p class="seg"><span class="tag${l==='Before'?' bad':''}">${esc(l)}</span>${esc(x)}</p>`).join('');
+ $('lib').innerHTML=`<div class="lmeta">${esc(PNAME[t.p])} technique</div><h2 style="margin-top:6px">${esc(t.name)}</h2><p class="lintro">${esc(g.what)}</p>
+ <h3>The framework</h3>
+ <ol class="fw">${g.steps.map(([n,p,s])=>`<li><b>${esc(n)}</b><span>${esc(p)}</span><q>${esc(s)}</q></li>`).join('')}</ol>
+ <div class="two"><div><h3>Use it when</h3><ul>${g.when.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h3>Common mistakes</h3><ul class="av">${g.mistakes.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div></div>
+ <div class="two exs"><div><h3>At work</h3>${exm(g.biz)}</div><div><h3>In conversation</h3>${exm(g.soc)}</div></div>
+ <div class="selfc"><span>Self-check</span><p>${esc(g.check)}</p></div>
+ <div class="acts"><button class="btn pri" data-t="${t.id}">Practise this now</button></div>`}
 
 function renderProgress(){
  const ss=S.sessions,last10=ss.slice(-10),prev10=ss.slice(-20,-10);
@@ -675,7 +801,7 @@ function setView(v){
  $('heroToday').hidden=v!=='today';$('heroOther').hidden=v==='today';
  $('vToday').hidden=v!=='today';$('vFb').hidden=v!=='today'||!S.sess||!S.sess.attempts.length;
  $('vLibrary').hidden=v!=='library';$('vCourse').hidden=v!=='course';$('vProgress').hidden=v!=='progress';$('vPhrases').hidden=v!=='phrases';
- const T={course:['Charisma at work','Thirteen lessons on presence, trust and handling people. Read the lesson, then practise it out loud: the coach judges you against that lesson.'],library:['Techniques','Fourteen techniques across five pillars. Pick one to drill now, or let the coach choose your weakest.'],progress:['Your progress','Scores are from a strict coach: 5 is an average professional, 7 a strong senior manager, 9 a top executive.'],phrases:['Phrase bank','Weak phrases you catch yourself using, and the stronger version to use instead.']};
+ const T={course:['Charisma at work','Thirteen lessons on presence, trust and handling people. Read the lesson, then practise it out loud: the coach judges you against that lesson.'],library:['Techniques','Fourteen techniques, each with its framework step by step, worked examples at work and in conversation, and the mistakes to avoid.'],progress:['Your progress','Scores are from a strict coach: 5 is an average professional, 7 a strong senior manager, 9 the best business communicators and conversationalists in the world at their best.'],phrases:['Phrase bank','Weak phrases you catch yourself using, and the stronger version to use instead.']};
  if(T[v]){$('otitle').textContent=T[v][0];$('osub').textContent=T[v][1]}
  if(v==='library')renderLibrary();if(v==='course')renderCourse();if(v==='progress')renderProgress();if(v==='phrases')renderPhrases();
  $('streak').textContent='Day streak: '+streak()}
@@ -695,35 +821,45 @@ function toggleRec(){S.rec?stopRec():startRec()}
 function showErr(m){$('err').textContent=m;$('err').hidden=false}
 
 /* ---------- coaching ---------- */
+const BENCH={
+business:{label:'How a world-class business communicator would say it',name:'world-class business communicator',
+ who:'the best business communicators in the world: the standard taught and practised at Harvard Business School and across the Ivy League, Fortune 100 CEOs on earnings calls and in board rooms, and senior partners at top strategy consultancies',
+ hall:'Their hallmarks: the answer comes first (Pyramid Principle), then the support, in a clear order the listener can follow. Every sentence earns its place. Claims are backed by a number, an example or evidence. Everything is framed around what the listener cares about, not what the speaker did. Trade-offs and risks are named with calm authority. Short sentences, concrete language and one line worth repeating. A clear close: a decision, an ask or a next step. Pushback is met with acknowledge, bridge, answer, never defensiveness.',
+ pill:{structure:'answer first, logical (MECE) order, signposted, a clear close or ask',clarity:'framed around the listener, concrete, one idea at a time, free of jargon',concision:'every sentence earns its place, no warm-up or repetition, fits the time',precision:'exact verbs, numbers, evidence and specific nouns; nothing vague',presence:'calm authority and conviction, owns trade-offs, no hedging or filler, steady delivery'}},
+social:{label:'How a great conversationalist would say it',name:'great conversationalist',
+ who:'the best conversationalists in the world: people who make anyone feel interesting within a minute, with the warmth, curiosity, wit and storytelling of a gifted host or a celebrated interviewer',
+ hall:'Their hallmarks: genuine curiosity and open, specific questions. They pick up a detail the other person mentioned (threading) instead of steering back to themselves. They share small, vivid personal details that invite a response. Light, self-aware humour. Short stories with a scene, a turn and a payoff. Short turns that hand the conversation back. They sound relaxed and warm, never rehearsed, corporate or salesy.',
+ pill:{structure:'natural flow: a hook, a point or story with a payoff, and a hand-back to the other person',clarity:'easy to picture, vivid and concrete, nothing to decode',concision:'short turns that leave room for the other person, no monologue',precision:'specific, colourful details and words instead of generic ones',presence:'warmth, ease, curiosity and quiet confidence; relaxed delivery without hedging or filler'}}};
+const bench=ctx=>BENCH[ctx==='everyday'?'social':'business'];
 function coachPrompt(a,prev){
- const p=S.prompt,t=TBY[S.sess.tech],ctx=CTX.find(c=>c[0]===p.ctx)[1];
- return `You are a direct, demanding executive communication coach. The learner is a marketing strategist preparing for top management. They asked for blunt feedback whatever their feelings: no flattery, no reassurance, praise only when earned and in few words. Standard: international business English as spoken by a strong C-suite communicator.
+ const p=S.prompt,t=TBY[S.sess.tech],ctx=CTX.find(c=>c[0]===p.ctx)[1],B=bench(p.ctx);
+ return `You are an elite communication coach. Your benchmark is ${B.who}. ${B.hall}
+The learner is a marketing strategist moving into top management. They asked for blunt feedback whatever their feelings: no flattery, no reassurance, praise only when earned and in few words. Judge them against that benchmark, in international business English, and name the biggest gap between their answer and how the benchmark would have handled it.
 
 ${a.mode==='voice'?'The transcript comes from live speech recognition: ignore missing punctuation, capitalisation and obviously mis-recognised words. Judge what was said.':'The answer was typed, not spoken. Judge it as if it were said aloud; ignore typos.'}
 
 SCENARIO (${ctx}): ${p.text}
-TECHNIQUE BEING PRACTISED: ${t.name}. ${t.how}${t.crit?'\nLESSON CRITERIA (judge technique.applied and technique.note against these): '+t.crit:''}
+TECHNIQUE BEING PRACTISED: ${t.name}. ${t.how}${GUIDE[t.id]?'\nFRAMEWORK STEPS (check each one, in order, and say which were missing in technique.note): '+GUIDE[t.id].steps.map(x=>x[0]+' = '+x[1]).join('; '):''}${t.crit?'\nLESSON CRITERIA (judge technique.applied and technique.note against these): '+t.crit:''}
 TIME TARGET: ${p.sec}s. ACTUAL: ${Math.round(a.dur)}s. WORDS: ${a.words}.${a.wpm?' PACE: '+a.wpm+' wpm (target 130-160).':''} FILLERS DETECTED: ${a.fillers}. HEDGES DETECTED: ${a.hedges}.${a.dl?`\nDELIVERY (measured from speech timing): time to first word ${a.dl.think}s. Pauses of 1s or more: ${a.dl.pauses.length} (2s or more: ${a.dl.long}; mid-sentence, after a word like "and" or "the": ${a.dl.mid}). Longest pause: ${a.dl.longest}s${(a.dl.pauses.find(p=>p.gap===a.dl.longest)||{}).wb?' after "'+a.dl.pauses.find(p=>p.gap===a.dl.longest).wb+'"':''}. Pace by 10-second window: ${a.dl.segs.map(x=>x.wpm).join(', ')||'n/a'} wpm. Speaking time: ${a.dl.talk}% of the recording.\nStrong delivery: under 3s to the first word, short deliberate pauses at the end of a point and none mid-sentence, steady pace of 130-160 wpm that slows for the key point. Count delivery in the presence score.`:''}
 ${prev?`PREVIOUS ATTEMPT scored ${prev.overall}/10. Its transcript: """${prev.text}""" Your instruction for this retry was: "${prev.fb.drill}". In the verdict, say plainly whether this attempt actually improved and on what.\n`:''}
 TRANSCRIPT:
 """${a.text}"""
 
-Score each pillar from 1 to 10, where 5 = average professional, 7 = strong senior manager, 9 = top-tier executive. Most attempts land 4-6; do not inflate.
-- structure: point first, logical order, a clear close
-- clarity: easy to follow, one idea at a time, concrete
-- concision: no warm-up, no repetition, no wasted words, fits the time
-- precision: exact verbs, numbers and specific nouns; nothing vague
-- presence: conviction, no hedging or filler, owns the point
+Score each pillar from 1 to 10 against the benchmark: 10 = the very best in the world at this, 9 = the benchmark at their best, 7 = a strong senior manager${p.ctx==='everyday'?' or a pleasant, capable talker':''}, 5 = an average professional. Most attempts land 4-6; do not inflate.
+${PILLARS.map(([k])=>'- '+k+': '+B.pill[k]).join('\n')}
+
+The rewrite must be genuinely world-class: what the benchmark would actually say aloud in this exact situation. Natural spoken English with no clichés, buzzwords or corporate filler. Keep the learner's facts and intent. Where a fact is missing, use a placeholder in square brackets such as [number] rather than inventing it. Stay within the time target.
+"moves" names the two or three specific moves that make the rewrite work, each as a short sentence a learner can copy (for example: "Opens with the recommendation, so the CFO knows where this is going").
 
 Reply with JSON only:
-{"scores":{"structure":n,"clarity":n,"concision":n,"precision":n,"presence":n},"overall":n,"verdict":"one blunt sentence: the biggest problem, or the real improvement","technique":{"applied":true,"note":"one sentence on how well the technique was used"},"fixes":[{"quote":"words copied exactly from the transcript","problem":"what is wrong with them","fix":"what to say instead"}],"rewrite":"the same answer as a top executive would say it aloud: same facts, spoken register, within the time target","phrases":[{"weak":"a phrase they used","strong":"a stronger replacement"}],"delivery":"${a.dl?'two sentences on rhythm, pausing and pace that cite the measurements':''}","drill":"one concrete instruction for the next attempt"}
+{"scores":{"structure":n,"clarity":n,"concision":n,"precision":n,"presence":n},"overall":n,"verdict":"one blunt sentence: the biggest problem, or the real improvement","technique":{"applied":true,"note":"one sentence on how well the technique was used"},"fixes":[{"quote":"words copied exactly from the transcript","problem":"what is wrong with them","fix":"what to say instead"}],"rewrite":"the answer as the benchmark would say it aloud","moves":["a move the rewrite makes and why it works"],"phrases":[{"weak":"a phrase they used","strong":"a stronger replacement"}],"delivery":"${a.dl?'two sentences on rhythm, pausing and pace that cite the measurements':''}","drill":"one concrete instruction for the next attempt"}
 At most 3 fixes, most important first. At most 3 phrases. overall has one decimal place.`}
 function clean(fb){
  const n=v=>Math.max(1,Math.min(10,Math.round(Number(v)||1)));const sc={};for(const [k] of PILLARS)sc[k]=n(fb&&fb.scores&&fb.scores[k]);
  const ov=Number(fb&&fb.overall);
  return{scores:sc,overall:r1(isFinite(ov)&&ov>0?Math.min(10,ov):avg(Object.values(sc))),verdict:String(fb.verdict||''),technique:{applied:!!(fb.technique&&fb.technique.applied),note:String(fb.technique&&fb.technique.note||'')},
   fixes:(Array.isArray(fb.fixes)?fb.fixes:[]).slice(0,3).map(f=>({quote:String(f.quote||''),problem:String(f.problem||''),fix:String(f.fix||'')})),
-  rewrite:String(fb.rewrite||''),delivery:String(fb.delivery||''),phrases:(Array.isArray(fb.phrases)?fb.phrases:[]).slice(0,3).map(p=>({weak:String(p.weak||''),strong:String(p.strong||'')})).filter(p=>p.weak&&p.strong),drill:String(fb.drill||'')}}
+  rewrite:String(fb.rewrite||''),moves:(Array.isArray(fb.moves)?fb.moves:[]).slice(0,3).map(String).filter(Boolean),delivery:String(fb.delivery||''),phrases:(Array.isArray(fb.phrases)?fb.phrases:[]).slice(0,3).map(p=>({weak:String(p.weak||''),strong:String(p.strong||'')})).filter(p=>p.weak&&p.strong),drill:String(fb.drill||'')}}
 async function analyze(){
  if(S.rec)await stopRec();
  const text=S.text.trim();if(text.split(/\s+/).length<5)return;if(S.dur<1)S.mode='typed';
@@ -750,12 +886,13 @@ function newPrompt(keepTech){S.sess=null;S.shown=0;S.text='';S.partial='';S.dur=
 /* ---------- events ---------- */
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('ctx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.rec)return;if(b.dataset.c)S.ctx=b.dataset.c;newPrompt(true)});
-$('tcard').addEventListener('click',e=>{if(e.target.id==='chT')setView('library');const b=e.target.closest('[data-ol]');if(b){S.les=+b.dataset.ol;setView('course');scrollTo(0,0)}});
+$('tcard').addEventListener('click',e=>{if(e.target.id==='chT')setView('library');const tg=e.target.closest('[data-tg]');if(tg){S.tsel=tg.dataset.tg;setView('library');scrollTo(0,0)}const b=e.target.closest('[data-ol]');if(b){S.les=+b.dataset.ol;setView('course');scrollTo(0,0)}});
 $('lesl').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){S.les=+b.dataset.l;renderCourse();if(innerWidth<861)$('lesv').scrollIntoView()}});
 $('lesv').addEventListener('click',e=>{const f=e.target.closest('[data-lf]');if(f){S.lf=f.dataset.lf;renderCourse();return}
  const g=e.target.closest('[data-gen]');if(g){genDrill(LESSONS[+g.dataset.gen-1]);return}
  const d=e.target.closest('[data-dr]');if(d){const L=LESSONS[S.les-1];S.tech=L.tech;S.why='Lesson '+L.n+' of the course. The coach judges you against this lesson.';S.prompt=PBY[d.dataset.dr];S.sess=null;S.shown=0;S.text='';S.partial='';S.dur=0;S.ev=[];setView('today');renderHero();renderLive();renderFb();scrollTo(0,0);return}
  const n=e.target.closest('[data-l]');if(n){S.les=+n.dataset.l;renderCourse();scrollTo(0,0)}});
+$('tlist').addEventListener('click',e=>{const b=e.target.closest('[data-tg]');if(b){S.tsel=b.dataset.tg;renderLibrary();if(innerWidth<861)$('lib').scrollIntoView()}});
 $('lib').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tech=TBY[b.dataset.t];S.why='You chose this one.';S.sess=null;S.text='';S.dur=0;setView('today');newPrompt(true);scrollTo(0,0)});
 $('mic').addEventListener('click',toggleRec);
 document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&S.view==='today'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();toggleRec()}});
