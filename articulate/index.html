@@ -113,6 +113,17 @@ textarea:focus,button:focus-visible,input:focus{outline:3px solid var(--bink);ou
 .fix .to{color:var(--ok);font-weight:500}
 .rw{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:32px}
 .rwt{font:500 20px/1.6 Spectral,serif;border-left:3px solid var(--bink);padding-left:18px;margin:10px 0}
+.ask{margin-top:34px;padding-top:26px;border-top:1px solid var(--line);max-width:860px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:7px 14px;min-height:40px;font-size:15px;text-align:left}
+.chips button:hover{border-color:var(--bink)}
+.thread{display:flex;flex-direction:column;gap:14px;margin:14px 0}
+.mq{align-self:flex-end;max-width:85%;background:var(--bink);color:var(--bg);padding:10px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap}
+.ma{align-self:flex-start;max-width:92%;background:var(--paper);border:1px solid var(--line);padding:14px 16px;border-radius:14px 14px 14px 4px;font:500 18px/1.55 Spectral,serif;white-space:pre-wrap}
+.ma.wait{color:var(--mute);font-style:italic}
+.askf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.askf textarea{min-height:56px;font:16px/1.5 Inter,sans-serif;padding:12px 14px}
+@media(max-width:600px){.askf{grid-template-columns:minmax(0,1fr)}}
 .drill{background:var(--blue);color:#fff;border-radius:12px;padding:18px 20px}
 .drill p{font:500 19px/1.4 Spectral,serif;margin:6px 0 0}
 .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -270,6 +281,14 @@ input[type=text]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;borde
      <h3 style="margin-top:22px">Upgrade your phrases</h3>
      <div id="phr"></div>
     </div>
+   </div>
+   <div class="ask">
+    <h3>Ask your coach</h3>
+    <p class="hint" style="margin:4px 0 0">Question the feedback, push back on a score, or ask how to fix a specific line. The coach answers from your transcript and this feedback.</p>
+    <div class="chips" id="askChips"></div>
+    <div class="thread" id="thread"></div>
+    <form class="askf" id="askF"><textarea id="askQ" rows="2" aria-label="Your question for the coach" placeholder="For example: why is &quot;I think&quot; a problem if I really am unsure?"></textarea><button class="btn pri" id="askB">Ask</button></form>
+    <div class="err" id="askErr" hidden></div>
    </div>
    <div class="acts" style="margin-top:30px">
     <button class="btn pri" id="retry">Retry this prompt</button>
@@ -539,7 +558,38 @@ function renderFb(){
   `<p class="note">${a.words} words in ${mmss(a.dur)}${a.wpm?' · '+a.wpm+' wpm':''} · ${a.fillers} fillers · ${a.hedges} hedges</p>`;
  $('fixes').innerHTML=(fb.fixes||[]).map(f=>`<div class="fix"><q>${esc(f.quote)}</q><p>${esc(f.problem)}</p><p class="to">${esc(f.fix)}</p></div>`).join('');
  $('rw').textContent=fb.rewrite;$('dr').textContent=fb.drill;
- $('phr').innerHTML=(fb.phrases||[]).length?(fb.phrases||[]).map((p,i)=>{const have=S.phrases.some(x=>x.weak===p.weak&&x.strong===p.strong);return`<div class="ph"><s>${esc(p.weak)}</s><span>→</span><strong>${esc(p.strong)}</strong><button class="btn" data-sp="${i}" ${have?'disabled':''}>${have?'Saved':'Save'}</button></div>`}).join(''):'<p class="hint">No phrase upgrades this time.</p>'}
+ $('phr').innerHTML=(fb.phrases||[]).length?(fb.phrases||[]).map((p,i)=>{const have=S.phrases.some(x=>x.weak===p.weak&&x.strong===p.strong);return`<div class="ph"><s>${esc(p.weak)}</s><span>→</span><strong>${esc(p.strong)}</strong><button class="btn" data-sp="${i}" ${have?'disabled':''}>${have?'Saved':'Save'}</button></div>`}).join(''):'<p class="hint">No phrase upgrades this time.</p>';renderAsk()}
+const clip=(t,n)=>t.length>n?t.slice(0,n-1).trim()+'…':t;
+const tidy=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'').trim();
+function renderAsk(){
+ const s=S.sess;if(!s||!s.attempts.length)return;const a=s.attempts[S.shown],fb=a.fb,chat=a.chat||[];
+ const low=PILLARS.reduce((x,y)=>fb.scores[y[0]]<fb.scores[x[0]]?y:x);
+ const qs=[`Why did I only get ${fb.scores[low[0]]} for ${low[1].toLowerCase()}?`,'Rewrite just my opening line, and explain why it works','What is the single habit holding me back most?',`Give me a 2-minute exercise to improve my ${low[1].toLowerCase()}`];
+ if(fb.fixes[0]&&fb.fixes[0].quote)qs.splice(1,0,`Give me three other ways to say "${clip(fb.fixes[0].quote,40)}"`);
+ $('askChips').innerHTML=chat.length>=2?'':qs.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+ $('thread').innerHTML=chat.map(m=>`<div class="mq">${esc(m.q)}</div><div class="ma${m.a?'':' wait'}">${esc(m.a?tidy(m.a):'Your coach is thinking…')}</div>`).join('');
+ $('askB').disabled=!!S.asking;$('askB').textContent=S.asking?'Answering…':'Ask'}
+function askContext(a){
+ const t=TBY[S.sess.tech],p=PBY[S.sess.prompt]||{text:S.sess.ptext,sec:''},fb=a.fb,d=a.dl;
+ return `You are the same direct, demanding executive communication coach who just gave the feedback below. The learner is a marketing strategist moving into top management. They want blunt honesty whatever their feelings, in international business English. They are now asking follow-up questions about your feedback.
+How to answer: speak to them directly, specific to their transcript, usually under 150 words. Use short paragraphs or a short list. Show the exact words they could say whenever that helps. If they push back, hold your view when you are right and concede plainly when they make a fair point. Do not use markdown headings or bold. Stay on communication coaching.
+
+SCENARIO: ${p.text}${p.sec?' ('+p.sec+' seconds)':''}
+TECHNIQUE: ${t?t.name+'. '+t.how:''}${t&&t.crit?' Lesson criteria: '+t.crit:''}
+TRANSCRIPT (${a.mode==='voice'?'spoken, from speech recognition':'typed'}): """${a.text}"""
+MEASURES: ${a.words} words in ${a.dur}s${a.wpm?', '+a.wpm+' wpm':''}, ${a.fillers} fillers, ${a.hedges} hedges${d?`, ${d.think}s to first word, ${d.pauses.length} pauses of 1s+ (${d.mid} mid-sentence), longest ${d.longest}s, pace by 10s window ${d.segs.map(x=>x.wpm).join('/')} wpm`:''}.
+YOUR FEEDBACK: ${JSON.stringify(fb)}`}
+async function askCoach(q){
+ q=q.trim();if(!q||S.asking)return;$('askErr').hidden=true;
+ const sample=await use('sample');if(!sample){$('askErr').textContent='Asking the coach needs Claude. Open this page on claude.ai, signed in.';$('askErr').hidden=false;return}
+ const sess=S.sess,a=sess.attempts[S.shown];a.chat=a.chat||[];
+ const item={q,a:''};a.chat.push(item);S.asking=true;$('askQ').value='';renderAsk();
+ const hist=a.chat.slice(-8),msgs=[];
+ hist.forEach((m,i)=>{msgs.push({role:'user',content:i===0?askContext(a)+'\n\nTHEIR QUESTION: '+m.q:m.q});if(m!==item)msgs.push({role:'assistant',content:m.a})});
+ try{const r=await sample(msgs,{cache:false,onText:({text})=>{if(text&&text!=='Thinking...'){item.a=text;if(S.sess===sess)renderAsk()}}});item.a=r.text;
+  try{await store.saveSession(sess)}catch(e){}}
+ catch(e){a.chat.pop();$('askQ').value=q;$('askErr').textContent=e&&e.code==='rate_limited'?'Too many requests just now. Wait a minute and ask again.':'The coach could not answer. Try again.';$('askErr').hidden=false}
+ S.asking=false;if(S.sess===sess)renderAsk()}
 
 function renderDelivery(a){
  const d=a.dl,el=$('dlv');
@@ -712,6 +762,9 @@ document.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&!e.metaKe
 $('tx').addEventListener('input',e=>{S.text=e.target.value;if(!dict&&!S.rec&&S.text.length===1){S.mode='typed';S.t0=Date.now();clearInterval(timer);timer=setInterval(tick,250);S.rec=false}renderLive()});
 $('go').addEventListener('click',()=>{clearInterval(timer);analyze()});
 $('clr').addEventListener('click',()=>{if(S.rec)stopRec();clearInterval(timer);S.text='';S.partial='';S.dur=0;renderClock();renderLive()});
+$('askChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)askCoach(b.dataset.q)});
+$('askF').addEventListener('submit',e=>{e.preventDefault();askCoach($('askQ').value)});
+$('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askCoach($('askQ').value)}});
 $('atabs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){S.shown=+b.dataset.a;renderFb()}});
 $('retry').addEventListener('click',()=>{clearInterval(timer);S.text='';S.partial='';S.dur=0;renderClock();renderLive();renderHero();scrollTo({top:0,behavior:'smooth'})});
 $('next').addEventListener('click',()=>{newPrompt(false);scrollTo({top:0,behavior:'smooth'})});
