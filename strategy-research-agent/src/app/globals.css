@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --ink: #16181d;
+  --accent: #e4572e;
+}
+
+html, body { height: 100%; }
+body { color: var(--ink); background: #f7f7f8; }
+
+/* Research output: tighter, agency-style markdown */
+.research h2 { font-size: 1.35rem; margin-top: 0; }
+.research h3 { font-size: 1.05rem; margin-top: 1.6em; }
+.research table { font-size: 0.85rem; display: block; overflow-x: auto; }
+.research th { background: #f3f4f6; }
+.research th, .research td { padding: 0.45rem 0.6rem !important; vertical-align: top; }
+.research blockquote { border-left-color: var(--accent); font-style: normal; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+.dot { animation: pulse-dot 1.2s infinite; }
